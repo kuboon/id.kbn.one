@@ -62,7 +62,36 @@ export const createGoogleAccounts = (stores: GoogleAccountStores) => ({
     return stored;
   },
 
-  /** Drop the user's Google link, if any. Called when the account is deleted. */
+  /** The Google subject linked to this user, or `null`. */
+  async subjectOf(userId: string): Promise<string | null> {
+    return await stores.users.entry(userId).get();
+  },
+
+  /**
+   * Link a Google account to an existing user. `"in_use"` when that Google
+   * account already belongs to someone else — never move it silently, or
+   * whoever holds it would lose their account. A different Google account the
+   * user had linked before is replaced.
+   */
+  async link(userId: string, sub: string): Promise<"linked" | "in_use"> {
+    const subjectEntry = stores.subjects.entry(sub);
+    const owner = await subjectEntry.get();
+    if (owner && owner !== userId) return "in_use";
+
+    const previous = await stores.users.entry(userId).get();
+    if (previous && previous !== sub) {
+      await stores.subjects.entry(previous).update((current) =>
+        current === userId ? null : current
+      );
+    }
+
+    await subjectEntry.update((current) => current ?? userId);
+    if (await subjectEntry.get() !== userId) return "in_use";
+    await stores.users.entry(userId).update(() => sub);
+    return "linked";
+  },
+
+  /** Drop the user's Google link, if any. Also called when the account is deleted. */
   async unlinkUser(userId: string): Promise<void> {
     const entry = stores.users.entry(userId);
     const sub = await entry.get();

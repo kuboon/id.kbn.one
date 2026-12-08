@@ -184,7 +184,16 @@ thumbprint・PKCE verifier・nonce・戻り先を 10
 分だけ保存し、`GET /google/callback` がそれを一度だけ取り出して、その
 セッションに userId を載せる。scope は `openid` だけで、Google の `sub` と
 userId の対応（`google/subject/<sub>`、逆引き `user/google/<userId>`）以外は
-保存しない。初回は新しい userId を作る。アカウント削除で対応も消える。
+保存しない。未連携の Google アカウントでのサインインは新しい userId を作る。
+アカウント削除で対応も消える。
+
+パスキーとの併用:
+
+- Google で作ったアカウントには `/me` からパスキーを追加できる
+- パスキーのアカウントには `/me` の「Google を連携」（`POST /google/link`）で
+  Google を紐付けられる。callback は state に残した userId に `sub` を結ぶ。その
+  `sub` が既に別のユーザーのものなら 409 で断り、移し替えはしない
+- 解除（`DELETE /google`）はパスキーが 1 つ以上あるときだけ。無ければ 409
 
 有効にするには Google Cloud Console で「ウェブ アプリケーション」の OAuth
 クライアントを作り、承認済みのリダイレクト URI に

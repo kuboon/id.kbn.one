@@ -77,6 +77,14 @@ if (googleOAuth) {
     handler: googleController.start,
   });
   router.get(routes.googleCallback, googleController.callback);
+  router.map(routes.userApi.google, {
+    middleware: userApiMiddleware,
+    actions: {
+      status: googleController.status,
+      link: googleController.link,
+      unlink: googleController.unlink,
+    },
+  });
 }
 
 // userApi: layer — authenticated user APIs (User in context).

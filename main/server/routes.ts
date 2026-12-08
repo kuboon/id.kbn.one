@@ -39,6 +39,13 @@ export const routes = route({
     // OAuth consent approval — needs a DPoP-bound signed-in user.
     oauthApprove: post("/oauth/authorize/approve"),
 
+    // Google link management; only mapped when Google sign-in is configured.
+    google: route("google", {
+      status: get("/"),
+      link: post("/link"),
+      unlink: del("/"),
+    }),
+
     credentials: route("credentials", {
       list: get("/"),
       update: patch("/:credentialId"),

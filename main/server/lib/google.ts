@@ -45,6 +45,11 @@ export interface GoogleAuthState {
   nonce: string;
   /** Same-origin path to send the browser back to afterwards. */
   returnTo: string;
+  /**
+   * Set when a signed-in user is linking Google to their account rather than
+   * signing in: the Google account is attached to this userId instead.
+   */
+  linkUserId?: string;
 }
 
 const randomToken = (bytes = 32): string =>

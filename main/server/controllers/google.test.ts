@@ -1,8 +1,10 @@
 import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
 
 import router from "../router.ts";
-import type { AuthContext } from "../middlewares.ts";
+import type { AuthContext, UserApiContext } from "../middlewares.ts";
 import { DpopSession } from "../middleware/dpop.ts";
+import { User } from "../middleware/user.ts";
+import { credentialRepository } from "../lib/passkey.ts";
 import { googleAccounts } from "../lib/google-account.ts";
 import {
   exchangeCode,
@@ -110,6 +112,8 @@ Deno.test("google: routes are not mapped without GOOGLE_CLIENT_ID/SECRET", async
     const req of [
       new Request("http://localhost/google/start", { method: "POST" }),
       new Request("http://localhost/google/callback?state=x&code=y"),
+      new Request("http://localhost/google"),
+      new Request("http://localhost/google/link", { method: "POST" }),
     ]
   ) {
     const res = await router.fetch(req);
@@ -290,4 +294,127 @@ Deno.test("google: return_to only ever stays on this origin", () => {
   ) {
     assertEquals(safeReturnTo(bad), "/me");
   }
+});
+
+/** The `userApi:` context: DPoP verified and a signed-in user. */
+const userContext = (
+  jkt: string,
+  userId: string,
+  init: RequestInit = {},
+): UserApiContext =>
+  ({
+    request: new Request("http://localhost:3000/google/link", init),
+    get: (key: unknown) => {
+      if (key === DpopSession) return { thumbprint: jkt };
+      if (key === User) return { id: userId, logout: () => {} };
+      throw new Error("unexpected context key");
+    },
+  }) as unknown as UserApiContext;
+
+const linkStart = async (
+  controller: ReturnType<typeof createGoogleController>,
+  jkt: string,
+  userId: string,
+) => {
+  const res = await controller.link(userContext(jkt, userId, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ return_to: "/me" }),
+  }));
+  assertEquals(res.status, 200);
+  const { url } = await res.json() as { url: string };
+  const params = new URL(url).searchParams;
+  return { state: params.get("state")!, nonce: params.get("nonce")! };
+};
+
+const linked = async (
+  controller: ReturnType<typeof createGoogleController>,
+  userId: string,
+) => {
+  const res = await controller.status(userContext(thumbprint(), userId));
+  return (await res.json() as { linked: boolean }).linked;
+};
+
+Deno.test("google: a passkey user links Google, then signs in with it", async () => {
+  const sub = `sub-${crypto.randomUUID()}`;
+  const controller = createGoogleController(config, {
+    fetch: fakeGoogle((nonce) => validClaims(nonce, sub)),
+  });
+  const userId = `passkey-user-${crypto.randomUUID()}`;
+  const jkt = thumbprint();
+  assertEquals(await linked(controller, userId), false);
+
+  const { state, nonce } = await linkStart(controller, jkt, userId);
+  nonceFor.set("link-1", nonce);
+  const res = await controller.callback(
+    callbackContext({ state, code: "link-1" }),
+  );
+  assertEquals(res.status, 303);
+  assertEquals(res.headers.get("location"), "http://localhost:3000/me");
+  assertEquals(await linked(controller, userId), true);
+  // Linking leaves the session alone: it was already this user's.
+  assertEquals(await sessionUser(jkt), undefined);
+
+  // Signing in with that Google account now lands on the passkey user.
+  const jkt2 = thumbprint();
+  const signIn = await start(controller, jkt2);
+  nonceFor.set("link-2", signIn.nonce);
+  await (await controller.callback(
+    callbackContext({ state: signIn.state, code: "link-2" }),
+  )).body?.cancel();
+  assertEquals(await sessionUser(jkt2), userId);
+
+  await googleAccounts.unlinkUser(userId);
+});
+
+Deno.test("google: a Google account another user holds is not moved", async () => {
+  const sub = `sub-${crypto.randomUUID()}`;
+  const owner = await googleAccounts.userIdFor(sub);
+  const controller = createGoogleController(config, {
+    fetch: fakeGoogle((nonce) => validClaims(nonce, sub)),
+  });
+  const userId = `passkey-user-${crypto.randomUUID()}`;
+  const { state, nonce } = await linkStart(controller, thumbprint(), userId);
+  nonceFor.set("link-3", nonce);
+  const res = await controller.callback(
+    callbackContext({ state, code: "link-3" }),
+  );
+  assertEquals(res.status, 409);
+  await res.body?.cancel();
+  assertEquals(await linked(controller, userId), false);
+  assertEquals(await googleAccounts.userIdFor(sub), owner);
+
+  await googleAccounts.unlinkUser(owner);
+});
+
+Deno.test("google: unlinking needs a passkey to fall back on", async () => {
+  const sub = `sub-${crypto.randomUUID()}`;
+  const controller = createGoogleController(config);
+  const userId = await googleAccounts.userIdFor(sub);
+  const del = () =>
+    controller.unlink(userContext(thumbprint(), userId, { method: "DELETE" }));
+
+  const refused = await del();
+  assertEquals(refused.status, 409);
+  await refused.body?.cancel();
+  assertEquals(await linked(controller, userId), true);
+
+  const now = Date.now();
+  await credentialRepository.addCredential({
+    id: `cred-${crypto.randomUUID()}`,
+    userId,
+    nickname: "test",
+    publicKey: "x",
+    counter: 0,
+    createdAt: now,
+    updatedAt: now,
+  });
+  const ok = await del();
+  assertEquals(ok.status, 200);
+  await ok.body?.cancel();
+  assertEquals(await linked(controller, userId), false);
+  // The Google account is free again: signing in with it is a new user.
+  assert(await googleAccounts.userIdFor(sub) !== userId);
+
+  await credentialRepository.deleteCredentialsByUserId(userId);
 });
