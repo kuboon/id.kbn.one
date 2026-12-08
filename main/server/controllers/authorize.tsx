@@ -8,7 +8,7 @@
 
 import type { RequestHandler } from "@remix-run/fetch-router";
 import { Authorize } from "../../client/authorize.tsx";
-import { originAllowlist } from "../config.ts";
+import { googleOAuth, originAllowlist } from "../config.ts";
 import { renderPage } from "../utils/render.tsx";
 
 const jktPattern = /^[A-Za-z0-9_-]{43}$/;
@@ -40,6 +40,7 @@ export const authorizeAction: RequestHandler = (context) => {
       dpopJkt={dpopJkt}
       redirectUri={redirectUri}
       rpOrigin={rpOrigin}
+      googleEnabled={!!googleOAuth}
     />,
   );
 };

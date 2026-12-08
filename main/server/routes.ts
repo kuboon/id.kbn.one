@@ -24,7 +24,11 @@ export const routes = route({
   // base.
   auth: route({
     webauthn: route("webauthn", webauthnRoute),
+    // Google sign-in, only mapped when it is configured (see router.ts).
+    googleStart: post("/google/start"),
   }),
+  // Google redirects the browser here: a navigation, so no DPoP proof.
+  googleCallback: get("/google/callback"),
 
   // `userApi:` — operations that require a signed-in user. Routes here see
   // `context.get(User)` (id + logout()) instead of touching DPoP directly.

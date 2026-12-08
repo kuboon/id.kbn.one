@@ -11,6 +11,7 @@ import type { Session } from "@remix-run/session";
 import type { PasskeyCredential } from "@kuboon/passkeys/remix";
 
 import { createRepo } from "#server/kv-backend.ts";
+import type { GoogleAuthState } from "./lib/google.ts";
 import type { StoredFeedback } from "./lib/feedback/service.ts";
 import type { UserProfile } from "./lib/profile.ts";
 import type {
@@ -65,6 +66,23 @@ export const feedbackRateLimitRepo = createRepo<number>([
 
 /** Per-user display settings, currently just the nickname. */
 export const userProfileRepo = createRepo<UserProfile>(["user", "profile"]);
+
+/**
+ * In-flight Google sign-ins, keyed by the OAuth `state`. Each one remembers the
+ * DPoP session that started it, so the callback — a plain top-level navigation
+ * that carries no DPoP proof — knows which session to sign in. Ten minutes is
+ * plenty for a trip through Google's consent screen.
+ */
+export const googleAuthStateRepo = createRepo<GoogleAuthState>(
+  ["google", "state"],
+  { expireIn: 1000 * 60 * 10 },
+);
+
+/** Google account (`sub`) → userId: the lookup a Google sign-in goes through. */
+export const googleSubjectRepo = createRepo<string>(["google", "subject"]);
+
+/** userId → Google `sub`, so deleting the account can drop the link. */
+export const userGoogleRepo = createRepo<string>(["user", "google"]);
 
 /** Server secrets, currently the JWS/VAPID signing key. */
 export const secretRepo = createRepo<unknown>(["secret"]);

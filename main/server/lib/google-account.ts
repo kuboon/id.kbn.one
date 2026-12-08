@@ -1,0 +1,83 @@
+/**
+ * Links between Google accounts and users of this IdP.
+ *
+ * Stored twice, like passkeys: `google/subject/<sub>` → userId is what a
+ * sign-in reads and is authoritative; `user/google/<userId>` → sub is only
+ * there so deleting the account can find the link to drop.
+ *
+ * @module
+ */
+
+import type { KvRepo } from "@kbn/kv/types.ts";
+
+import {
+  googleAuthStateRepo,
+  googleSubjectRepo,
+  userGoogleRepo,
+} from "../repositories.ts";
+import type { GoogleAuthState } from "./google.ts";
+
+export interface GoogleAccountStores {
+  states: KvRepo<GoogleAuthState>;
+  subjects: KvRepo<string>;
+  users: KvRepo<string>;
+}
+
+export const createGoogleAccounts = (stores: GoogleAccountStores) => ({
+  async saveState(state: string, value: GoogleAuthState): Promise<void> {
+    const result = await stores.states.entry(state).update(() => value);
+    if (!result.ok) throw new Error("Unable to store the sign-in state");
+  },
+
+  /**
+   * Take the state out, so it can be used once only. `null` when it is
+   * unknown, expired, or another request consumed it first.
+   */
+  async consumeState(state: string): Promise<GoogleAuthState | null> {
+    let found: GoogleAuthState | null = null;
+    const result = await stores.states.entry(state).update((current) => {
+      found = current;
+      return null;
+    });
+    return result.ok ? found : null;
+  },
+
+  /**
+   * The userId linked to this Google subject, linking a new user on the first
+   * sign-in. Two first sign-ins racing each other end on the same userId: the
+   * CAS lets one write and the other re-reads what it wrote.
+   */
+  async userIdFor(sub: string): Promise<string> {
+    const entry = stores.subjects.entry(sub);
+    const existing = await entry.get();
+    if (existing) return existing;
+
+    const userId = crypto.randomUUID();
+    await entry.update((current) => current ?? userId);
+    const stored = await entry.get();
+    if (!stored) throw new Error("Unable to link the Google account");
+    if (stored === userId) {
+      await stores.users.entry(userId).update(() => sub);
+    }
+    return stored;
+  },
+
+  /** Drop the user's Google link, if any. Called when the account is deleted. */
+  async unlinkUser(userId: string): Promise<void> {
+    const entry = stores.users.entry(userId);
+    const sub = await entry.get();
+    if (!sub) return;
+    // The authoritative side first, so an interrupted unlink can leave only a
+    // dangling reverse index, never a Google account that still signs in.
+    await stores.subjects.entry(sub).update((current) =>
+      current === userId ? null : current
+    );
+    await entry.update(() => null);
+  },
+});
+
+export const googleAccounts = createGoogleAccounts({
+  states: googleAuthStateRepo,
+  subjects: googleSubjectRepo,
+  users: userGoogleRepo,
+});

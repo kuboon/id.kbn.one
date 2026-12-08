@@ -1,0 +1,293 @@
+import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
+
+import router from "../router.ts";
+import type { AuthContext } from "../middlewares.ts";
+import { DpopSession } from "../middleware/dpop.ts";
+import { googleAccounts } from "../lib/google-account.ts";
+import {
+  exchangeCode,
+  GoogleSignInError,
+  safeReturnTo,
+  verifyIdTokenClaims,
+} from "../lib/google.ts";
+import { sessionRepo, userGoogleRepo } from "../repositories.ts";
+import { createGoogleController } from "./google.ts";
+
+const config = { clientId: "client-123", clientSecret: "secret-456" };
+
+const b64url = (value: unknown) =>
+  new TextEncoder().encode(JSON.stringify(value)).toBase64({
+    alphabet: "base64url",
+    omitPadding: true,
+  });
+
+const idToken = (claims: Record<string, unknown>) =>
+  `${b64url({ alg: "RS256" })}.${b64url(claims)}.sig`;
+
+const validClaims = (nonce: string, sub = `sub-${crypto.randomUUID()}`) => ({
+  iss: "https://accounts.google.com",
+  aud: config.clientId,
+  sub,
+  nonce,
+  exp: Math.floor(Date.now() / 1000) + 300,
+});
+
+/** A token endpoint that answers with an ID token for whatever nonce it gets. */
+const fakeGoogle = (
+  claims: (nonce: string) => Record<string, unknown>,
+  seen: URLSearchParams[] = [],
+): typeof fetch =>
+  ((_input: RequestInfo | URL, init?: RequestInit) => {
+    const body = new URLSearchParams(String(init?.body));
+    seen.push(body);
+    return Promise.resolve(Response.json({
+      id_token: idToken(claims(nonceFor.get(body.get("code")!)!)),
+    }));
+  }) as typeof fetch;
+
+// code → nonce, so the fake endpoint can echo the nonce the state holds.
+const nonceFor = new Map<string, string>();
+
+/** The userId on the stored DPoP session (its data is `[values, flash]`). */
+const sessionUser = async (jkt: string) => {
+  const data = await sessionRepo.entry(jkt).get() as
+    | [{ userId?: string }, unknown]
+    | null;
+  return data?.[0]?.userId;
+};
+
+const thumbprint = () =>
+  crypto.getRandomValues(new Uint8Array(32)).toBase64({
+    alphabet: "base64url",
+    omitPadding: true,
+  });
+
+/** The `auth:` context `/google/start` sees once DPoP has been verified. */
+const startContext = (jkt: string, body: unknown): AuthContext =>
+  ({
+    request: new Request("http://localhost:3000/google/start", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+    has: (key: unknown) => key === DpopSession,
+    get: (key: unknown) => {
+      if (key !== DpopSession) throw new Error("unexpected context key");
+      return { thumbprint: jkt };
+    },
+  }) as unknown as AuthContext;
+
+const callbackContext = (query: Record<string, string>) =>
+  ({
+    request: new Request(
+      `http://localhost:3000/google/callback?${new URLSearchParams(query)}`,
+    ),
+  }) as unknown as Parameters<
+    ReturnType<typeof createGoogleController>["callback"]
+  >[0];
+
+/** Run `/google/start` and pull the state + nonce out of Google's URL. */
+const start = async (
+  controller: ReturnType<typeof createGoogleController>,
+  jkt: string,
+  returnTo?: string,
+) => {
+  const res = await controller.start(
+    startContext(jkt, { return_to: returnTo }),
+  );
+  assertEquals(res.status, 200);
+  const { url } = await res.json() as { url: string };
+  const params = new URL(url).searchParams;
+  return {
+    url: new URL(url),
+    state: params.get("state")!,
+    nonce: params.get("nonce")!,
+  };
+};
+
+Deno.test("google: routes are not mapped without GOOGLE_CLIENT_ID/SECRET", async () => {
+  for (
+    const req of [
+      new Request("http://localhost/google/start", { method: "POST" }),
+      new Request("http://localhost/google/callback?state=x&code=y"),
+    ]
+  ) {
+    const res = await router.fetch(req);
+    assertEquals(res.status, 404);
+    await res.body?.cancel();
+  }
+});
+
+Deno.test("google: an unconfigured controller answers 404", async () => {
+  const controller = createGoogleController(undefined);
+  const res = await controller.start(startContext(thumbprint(), {}));
+  assertEquals(res.status, 404);
+  await res.body?.cancel();
+});
+
+Deno.test("google: start → callback signs the DPoP session in", async () => {
+  const seen: URLSearchParams[] = [];
+  const sub = `sub-${crypto.randomUUID()}`;
+  const controller = createGoogleController(config, {
+    fetch: fakeGoogle((nonce) => validClaims(nonce, sub), seen),
+  });
+  const jkt = thumbprint();
+
+  const { url, state, nonce } = await start(
+    controller,
+    jkt,
+    "/authorize?dpop_jkt=abc",
+  );
+  assertEquals(
+    url.origin + url.pathname,
+    "https://accounts.google.com/o/oauth2/v2/auth",
+  );
+  assertEquals(url.searchParams.get("client_id"), config.clientId);
+  assertEquals(url.searchParams.get("scope"), "openid");
+  assertEquals(url.searchParams.get("code_challenge_method"), "S256");
+  assertEquals(
+    url.searchParams.get("redirect_uri"),
+    "http://localhost:3000/google/callback",
+  );
+
+  nonceFor.set("code-1", nonce);
+  const res = await controller.callback(
+    callbackContext({ state, code: "code-1" }),
+  );
+  assertEquals(res.status, 303);
+  assertEquals(
+    res.headers.get("location"),
+    "http://localhost:3000/authorize?dpop_jkt=abc",
+  );
+
+  // The token request carried the PKCE verifier and the client secret.
+  assertEquals(seen.length, 1);
+  assert(seen[0].get("code_verifier"));
+  assertEquals(seen[0].get("client_secret"), config.clientSecret);
+
+  const userId = await sessionUser(jkt);
+  assert(userId);
+  assertEquals(await googleAccounts.userIdFor(sub), userId);
+  assertEquals(await userGoogleRepo.entry(userId).get(), sub);
+
+  // The state is single-use.
+  const replay = await controller.callback(
+    callbackContext({ state, code: "code-1" }),
+  );
+  assertEquals(replay.status, 400);
+  await replay.body?.cancel();
+
+  // A second sign-in with the same Google account lands on the same user.
+  const jkt2 = thumbprint();
+  const second = await start(controller, jkt2);
+  nonceFor.set("code-2", second.nonce);
+  const res2 = await controller.callback(
+    callbackContext({ state: second.state, code: "code-2" }),
+  );
+  assertEquals(res2.headers.get("location"), "http://localhost:3000/me");
+  assertEquals(await sessionUser(jkt2), userId);
+
+  // Deleting the account drops the link, so the next sign-in is a new user.
+  await googleAccounts.unlinkUser(userId);
+  assertEquals(await userGoogleRepo.entry(userId).get(), null);
+  const fresh = await googleAccounts.userIdFor(sub);
+  assert(fresh !== userId);
+  await googleAccounts.unlinkUser(fresh);
+});
+
+Deno.test("google: a cancelled consent goes back without signing in", async () => {
+  const controller = createGoogleController(config, {
+    fetch: (() => {
+      throw new Error("must not be called");
+    }) as typeof fetch,
+  });
+  const jkt = thumbprint();
+  const { state } = await start(controller, jkt, "/me");
+  const res = await controller.callback(
+    callbackContext({ state, error: "access_denied" }),
+  );
+  assertEquals(res.status, 303);
+  assertEquals(res.headers.get("location"), "http://localhost:3000/me");
+  assertEquals(await sessionUser(jkt), undefined);
+});
+
+Deno.test("google: a token with the wrong nonce does not sign in", async () => {
+  const controller = createGoogleController(config, {
+    fetch: fakeGoogle(() => validClaims("someone-elses-nonce")),
+  });
+  const jkt = thumbprint();
+  const { state, nonce } = await start(controller, jkt);
+  nonceFor.set("code-3", nonce);
+  const res = await controller.callback(
+    callbackContext({ state, code: "code-3" }),
+  );
+  assertEquals(res.status, 502);
+  await res.body?.cancel();
+  assertEquals(await sessionUser(jkt), undefined);
+});
+
+Deno.test("google: ID token claims are checked", () => {
+  const nonce = "n";
+  const ok = validClaims(nonce, "sub-1");
+  assertEquals(
+    verifyIdTokenClaims(idToken(ok), { clientId: config.clientId, nonce }),
+    "sub-1",
+  );
+  for (
+    const bad of [
+      { ...ok, iss: "https://evil.example" },
+      { ...ok, aud: "another-client" },
+      { ...ok, exp: Math.floor(Date.now() / 1000) - 1 },
+      { ...ok, nonce: "other" },
+      { ...ok, sub: "" },
+    ]
+  ) {
+    assertThrows(
+      () =>
+        verifyIdTokenClaims(idToken(bad), { clientId: config.clientId, nonce }),
+      GoogleSignInError,
+    );
+  }
+  assertThrows(
+    () => verifyIdTokenClaims("not-a-jwt", { clientId: "x", nonce }),
+    GoogleSignInError,
+  );
+});
+
+Deno.test("google: a failed token exchange is a GoogleSignInError", async () => {
+  await assertRejects(
+    () =>
+      exchangeCode(
+        config,
+        {
+          code: "c",
+          codeVerifier: "v",
+          redirectUri: "http://localhost:3000/google/callback",
+          nonce: "n",
+        },
+        (() =>
+          Promise.resolve(
+            new Response("nope", { status: 400 }),
+          )) as typeof fetch,
+      ),
+    GoogleSignInError,
+  );
+});
+
+Deno.test("google: return_to only ever stays on this origin", () => {
+  assertEquals(safeReturnTo("/authorize?x=1"), "/authorize?x=1");
+  for (
+    const bad of [
+      undefined,
+      42,
+      "",
+      "https://evil.example/",
+      "//evil.example/",
+      "/\\evil.example/",
+      "/\nfoo",
+      "me",
+    ]
+  ) {
+    assertEquals(safeReturnTo(bad), "/me");
+  }
+});
