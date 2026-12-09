@@ -38,9 +38,21 @@ const feedbackHomePortal = homePortalToken
   }
   : undefined;
 
+/**
+ * Google sign-in, offered next to passkeys only when both the OAuth client id
+ * and its secret are configured. Without them (local dev, tests, or simply not
+ * wanted) the button is not shown and the `/google/*` routes answer 404.
+ */
+const googleClientId = readEnv("GOOGLE_CLIENT_ID")?.trim();
+const googleClientSecret = readEnv("GOOGLE_CLIENT_SECRET")?.trim();
+const googleOAuth = googleClientId && googleClientSecret
+  ? { clientId: googleClientId, clientSecret: googleClientSecret }
+  : undefined;
+
 export {
   authorizeWhitelist,
   feedbackHomePortal,
+  googleOAuth,
   idpOrigin,
   originAllowlist,
   pushContact,

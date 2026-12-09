@@ -1,16 +1,18 @@
 {
   "version": "5",
   "specifiers": {
+    "jsr:@deno/installer-shell-setup@*": "0.3.4",
     "jsr:@deno/loader@0.5": "0.5.0",
     "jsr:@hono/hono@^4.12.14": "4.12.14",
     "jsr:@hono/hono@^4.8.3": "4.12.14",
     "jsr:@hono/standard-validator@~0.2.2": "0.2.2",
-    "jsr:@kuboon/browser-how-to@0.1": "0.1.0",
+    "jsr:@kuboon/browser-how-to@~0.2.1": "0.2.1",
     "jsr:@kuboon/kv@0.4": "0.4.0",
     "jsr:@kuboon/tailwindcss-deno@~0.1.3": "0.1.7",
     "jsr:@negrel/http-ece@0.7.0": "0.7.0",
     "jsr:@negrel/webpush@0.5": "0.5.0",
     "jsr:@panva/jose@^6.2.3": "6.2.3",
+    "jsr:@remix-kbn/web-push@0.1": "0.1.0",
     "jsr:@simplewebauthn/browser@^13.2.2": "13.3.0",
     "jsr:@simplewebauthn/server@^13.2.2": "13.3.0",
     "jsr:@standard-schema/spec@1": "1.1.0",
@@ -56,12 +58,15 @@
     "npm:cf@1.0.0-beta.18": "1.0.0-beta.18",
     "npm:daisyui@^5.7.16": "5.7.17",
     "npm:lightningcss@^1.33.0": "1.33.0",
-    "npm:magic-string@^1.1.0": "1.4.1",
-    "npm:source-map-js@^1.2.1": "1.2.1",
-    "npm:tailwindcss@^4.3.3": "4.3.3",
+    "npm:magic-string@^1.1.0": "1.4.5",
+    "npm:source-map-js@^1.2.1": "1.2.2",
+    "npm:tailwindcss@^4.3.3": "4.3.5",
     "npm:wrangler@^4.136.0": "4.151.1"
   },
   "jsr": {
+    "@deno/installer-shell-setup@0.3.4": {
+      "integrity": "48665d1a737d487cce6874bc97bba70a5aeffa7053aca3f60df93c6fab8963b4"
+    },
     "@deno/loader@0.5.0": {
       "integrity": "a6d94408de5e6bacac404f8f6963c8b8cc278cfd1a878aa2f06b34a083d6bfee"
     },
@@ -75,8 +80,8 @@
         "jsr:@standard-schema/spec"
       ]
     },
-    "@kuboon/browser-how-to@0.1.0": {
-      "integrity": "d8aa160f10b7b1e1c0be61d1c841aa25087c9488d8741e05478f8f40fbea535a"
+    "@kuboon/browser-how-to@0.2.1": {
+      "integrity": "ef86063b8515e22f84844817dac22a59b2ac4ad3053e48bc380dff5359497384"
     },
     "@kuboon/kv@0.4.0": {
       "integrity": "4f4af25ad2631d131f572b30c40c5fa2010499191eea585255bffe569901555b",
@@ -114,6 +119,12 @@
     },
     "@panva/jose@6.2.3": {
       "integrity": "57cc772f01b2ac60f847a7e6ec815059762768186266ed833fb59953e9611312"
+    },
+    "@remix-kbn/web-push@0.1.0": {
+      "integrity": "2a7d7cbd9580bc119f7c893ba171c8e90d33ee2dbe9bdb9d42311c7e4bb0adbd",
+      "dependencies": [
+        "jsr:@negrel/webpush"
+      ]
     },
     "@simplewebauthn/browser@13.3.0": {
       "integrity": "2e837b14c06346e815dafa89270360c07a41411f62fa1ff3e0535de18ec2c8a5"
@@ -1079,8 +1090,8 @@
         "lightningcss-win32-x64-msvc"
       ]
     },
-    "magic-string@1.4.1": {
-      "integrity": "sha512-8lyCu36ErXR0J9uaGKlKQoiLZKmtI63YGLE8G2o9jyRPdr4X47LusSOwgOJOzcVtp81fTAAjxR7BwKz682Jhow==",
+    "magic-string@1.4.5": {
+      "integrity": "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==",
       "dependencies": [
         "@jridgewell/sourcemap-codec"
       ]
@@ -1153,14 +1164,14 @@
         "@img/sharp-win32-x64"
       ]
     },
-    "source-map-js@1.2.1": {
-      "integrity": "sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA=="
+    "source-map-js@1.2.2": {
+      "integrity": "sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw=="
     },
     "supports-color@10.2.2": {
       "integrity": "sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g=="
     },
-    "tailwindcss@4.3.3": {
-      "integrity": "sha512-gOhV3P7ufE62QDGg1zVaTgCR+EtPv92k2nIhVcVKcLmxT1sUBsQGhnZj175j+MqRt4zLF7ic+sCYjfhxMxj7YQ=="
+    "tailwindcss@4.3.5": {
+      "integrity": "sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ=="
     },
     "tslib@1.14.1": {
       "integrity": "sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg=="
@@ -1242,6 +1253,7 @@
   "workspace": {
     "dependencies": [
       "jsr:@kuboon/kv@0.4",
+      "jsr:@remix-kbn/web-push@0.1",
       "jsr:@std/assert@^1.0.19",
       "jsr:@std/cli@^1.0.32",
       "jsr:@std/ulid@1",
@@ -1284,14 +1296,13 @@
       },
       "main/client": {
         "dependencies": [
-          "jsr:@kuboon/browser-how-to@0.1",
+          "jsr:@kuboon/browser-how-to@~0.2.1",
           "jsr:@kuboon/dpop@0.3",
           "npm:@remix-run/ui@~0.1.1"
         ]
       },
       "main/server": {
         "dependencies": [
-          "jsr:@negrel/webpush@0.5",
           "jsr:@panva/jose@^6.2.3",
           "jsr:@std/media-types@^1.1.0"
         ]

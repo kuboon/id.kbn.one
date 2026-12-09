@@ -23,10 +23,13 @@ import {
   showGuideIfWebAuthnMissing,
   showPasskeyGuide,
 } from "./lib/passkey-support.ts";
+import { startGoogleSignIn } from "./lib/google-signin.ts";
 
 type AlertKind = "info" | "success" | "warning" | "error";
 
 export interface IndexProps {
+  /** Offer Google sign-in (only when the server has it configured). */
+  googleEnabled?: boolean;
   [key: string]: SerializableValue;
 }
 
@@ -37,15 +40,29 @@ const isClientEnv = typeof globalThis !== "undefined" &&
 export const Index = clientEntry(
   "/index.js#Index",
   function Index(handle: Handle<IndexProps>) {
+    const googleEnabled = handle.props.googleEnabled === true;
     let status: { message: string; kind: AlertKind } = {
       message: "パスキーに対応しているか確認しています…",
       kind: "info",
     };
     let conditionalAvailable = false;
     let passkeySupport: PasskeySupport | null = null;
-    const busy = { signin: false, register: false };
+    const busy = { signin: false, register: false, google: false };
     let registerMode = false;
-    const REGISTER_INPUT_ID = "register-username";
+    const REGISTER_INPUT_ID = "register-nickname";
+    // New accounts get a server-generated UUID as userId; the nickname is
+    // only a label, saved after the passkey is registered.
+    const saveNickname = async (nickname: string) => {
+      try {
+        await fetchDpop?.("/account", {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ nickname }),
+        });
+      } catch {
+        // The account exists; the nickname can be set later on /me.
+      }
+    };
     let fetchDpop: typeof fetch | null = null;
     let passkeyClient: ReturnType<typeof createClient> | null = null;
 
@@ -133,22 +150,34 @@ export const Index = clientEntry(
       }
     };
 
-    const createAccount = async (rawUserId: string) => {
+    const signInWithGoogle = async () => {
+      if (busy.signin || busy.register || busy.google || !fetchDpop) return;
+      busy.google = true;
+      handle.update();
+      try {
+        setStatus("Google に移動しています…");
+        await startGoogleSignIn(fetchDpop, "/me");
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        setStatus(message || "Google でのサインインに失敗しました。", "error");
+        busy.google = false;
+        handle.update();
+      }
+    };
+
+    const createAccount = async (rawNickname: string) => {
       if (busy.register || !passkeyClient) return;
       if (isPasskeyBlocked(passkeySupport)) {
         showPasskeyGuide();
         return;
       }
-      const userId = rawUserId.trim();
-      if (!userId) {
-        setStatus("ユーザー名を入力してください。", "info");
-        return;
-      }
+      const nickname = rawNickname.trim().slice(0, 64);
       busy.register = true;
       handle.update();
       try {
         setStatus("セキュリティキーの操作を待機しています…");
-        await passkeyClient.register({ userId });
+        await passkeyClient.register({ displayName: nickname || undefined });
+        if (nickname) await saveNickname(nickname);
         setStatus("アカウントを作成しました。", "success");
         await goToDashboard();
       } catch (error) {
@@ -211,7 +240,7 @@ export const Index = clientEntry(
             <div class="flex flex-col gap-3">
               <button
                 type="button"
-                disabled={busy.signin || busy.register}
+                disabled={busy.signin || busy.register || busy.google}
                 class="btn btn-primary btn-block"
                 mix={[on("click", () => {
                   void signIn();
@@ -219,11 +248,23 @@ export const Index = clientEntry(
               >
                 パスキーでサインイン
               </button>
+              {googleEnabled && (
+                <button
+                  type="button"
+                  disabled={busy.signin || busy.register || busy.google}
+                  class="btn btn-outline btn-block"
+                  mix={[on("click", () => {
+                    void signInWithGoogle();
+                  })]}
+                >
+                  Google でサインイン
+                </button>
+              )}
               {!registerMode
                 ? (
                   <button
                     type="button"
-                    disabled={busy.signin || busy.register}
+                    disabled={busy.signin || busy.register || busy.google}
                     class="btn btn-outline btn-block"
                     mix={[on("click", () => {
                       registerMode = true;
@@ -238,15 +279,15 @@ export const Index = clientEntry(
                     <input
                       id={REGISTER_INPUT_ID}
                       type="text"
-                      placeholder="ユーザー名"
-                      autocomplete="username"
+                      placeholder="ニックネーム（任意）"
+                      autocomplete="nickname"
                       class="input input-bordered w-full"
                       disabled={busy.register}
                     />
                     <div class="flex gap-2">
                       <button
                         type="button"
-                        disabled={busy.signin || busy.register}
+                        disabled={busy.signin || busy.register || busy.google}
                         class="btn btn-primary flex-1"
                         mix={[on("click", () => {
                           const input = document.getElementById(

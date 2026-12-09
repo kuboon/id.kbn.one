@@ -167,8 +167,45 @@ D1 には TTL が無いので、期限切れの行は cron (`scheduled`) で掃�
 - `HOME_PORTAL_MCP_TOKEN` —
   フィードバックの報告先（ホームポータルのエージェント）の Bearer
   トークン。secret。無ければ D1 に保存するだけ
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — Google サインインの OAuth
+  クライアント。**両方あるときだけ**サインイン画面（`/`・
+  `/authorize`・`/oauth/authorize`）に「Google でサインイン」が出て、
+  `/google/start`・`/google/callback` が有効になる。無ければどちらも 404。
+  `GOOGLE_CLIENT_SECRET` は secret
 
 署名鍵とパスキーの署名用シークレットは環境変数ではなくストレージ（`secret/signing_key`、`passkey_sign_secret`）にあり、初回使用時に生成される。
+
+## Google サインイン
+
+パスキーと同じく、ログイン前の DPoP セッションに対して認証を通す。Google
+への往復はトップレベルの遷移で DPoP の proof
+を持てないので、`POST /google/start` （DPoP 付き）で `state` に DPoP の
+thumbprint・PKCE verifier・nonce・戻り先を 10
+分だけ保存し、`GET /google/callback` がそれを一度だけ取り出して、その
+セッションに userId を載せる。scope は `openid` だけで、Google の `sub` と
+userId の対応（`google/subject/<sub>`、逆引き `user/google/<userId>`）以外は
+保存しない。未連携の Google アカウントでのサインインは新しい userId を作る。
+アカウント削除で対応も消える。
+
+パスキーとの併用:
+
+- Google で作ったアカウントには `/me` からパスキーを追加できる
+- パスキーのアカウントには `/me` の「Google を連携」（`POST /google/link`）で
+  Google を紐付けられる。callback は state に残した userId に `sub` を結ぶ
+- その `sub` が既に別のユーザー B のものなら、連携をこちらに移す。Google
+  にサインインできた時点で、その Google アカウントの持ち主だと分かるため
+  - B にパスキーがあれば、B はパスキーでサインインし続けられるので、そのまま移す
+  - B が Google だけのアカウントなら、移すと B にはサインインできなくなるので
+    確認ページを出す。確認は一度きりのトークン（10 分）を付けた
+    `POST /google/transfer` で、連携を始めたセッションがまだ同じユーザーで
+    サインインしていて、`sub` がまだ B のものであるときだけ移す
+- 解除（`DELETE /google`）はパスキーが 1 つ以上あるときだけ。無ければ 409
+
+有効にするには Google Cloud Console で「ウェブ アプリケーション」の OAuth
+クライアントを作り、承認済みのリダイレクト URI に
+`${IDP_ORIGIN}/google/callback` （本番は
+`https://id.kbn.one/google/callback`）を登録して、上の 2 つの環境変数を
+設定する。
 
 ## フィードバックの報告先
 

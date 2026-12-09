@@ -11,6 +11,8 @@ import type { Session } from "@remix-run/session";
 import type { PasskeyCredential } from "@kuboon/passkeys/remix";
 
 import { createRepo } from "#server/kv-backend.ts";
+import type { RegisteredClient } from "./lib/oauth/dcr.ts";
+import type { GoogleAuthState, GoogleTransfer } from "./lib/google.ts";
 import type { StoredFeedback } from "./lib/feedback/service.ts";
 import type { UserProfile } from "./lib/profile.ts";
 import type {
@@ -47,6 +49,16 @@ export const pushRateLimitRepo = createRepo<number>(["push", "ratelimit"]);
 export const oauthConsumedRepo = createRepo<boolean>(["oauth", "consumed"]);
 
 /**
+ * OAuth clients registered through `POST /oauth/register` (RFC 7591), keyed by
+ * their generated `client_id`. CIMD clients are not stored: their metadata is
+ * fetched from the `client_id` URL each time.
+ */
+export const oauthClientRepo = createRepo<RegisteredClient>([
+  "oauth",
+  "client",
+]);
+
+/**
  * Bug reports and requests from RP users, keyed by a monotonic ULID so a
  * listing comes back oldest first. Kept until deleted by hand.
  */
@@ -65,6 +77,32 @@ export const feedbackRateLimitRepo = createRepo<number>([
 
 /** Per-user display settings, currently just the nickname. */
 export const userProfileRepo = createRepo<UserProfile>(["user", "profile"]);
+
+/**
+ * In-flight Google sign-ins, keyed by the OAuth `state`. Each one remembers the
+ * DPoP session that started it, so the callback — a plain top-level navigation
+ * that carries no DPoP proof — knows which session to sign in. Ten minutes is
+ * plenty for a trip through Google's consent screen.
+ */
+export const googleAuthStateRepo = createRepo<GoogleAuthState>(
+  ["google", "state"],
+  { expireIn: 1000 * 60 * 10 },
+);
+
+/**
+ * Google links waiting on the user's confirmation to move them from another
+ * user, keyed by a one-time token on the confirmation page.
+ */
+export const googleTransferRepo = createRepo<GoogleTransfer>(
+  ["google", "transfer"],
+  { expireIn: 1000 * 60 * 10 },
+);
+
+/** Google account (`sub`) → userId: the lookup a Google sign-in goes through. */
+export const googleSubjectRepo = createRepo<string>(["google", "subject"]);
+
+/** userId → Google `sub`, so deleting the account can drop the link. */
+export const userGoogleRepo = createRepo<string>(["user", "google"]);
 
 /** Server secrets, currently the JWS/VAPID signing key. */
 export const secretRepo = createRepo<unknown>(["secret"]);

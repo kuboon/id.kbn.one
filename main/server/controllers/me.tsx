@@ -6,8 +6,9 @@
 
 import type { RequestHandler } from "@remix-run/fetch-router";
 import { Me } from "../../client/me.tsx";
+import { googleOAuth } from "../config.ts";
 import { renderPage } from "../utils/render.tsx";
 
 export const meAction: RequestHandler = (
   context,
-) => renderPage(context, <Me />);
+) => renderPage(context, <Me googleEnabled={!!googleOAuth} />);

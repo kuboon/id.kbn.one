@@ -18,6 +18,7 @@ import { bindSessionAction } from "./controllers/bind-session.ts";
 import { credentialsController } from "./controllers/credentials.ts";
 import { docsAction } from "./controllers/docs.tsx";
 import { submitFeedbackAction } from "./controllers/feedback.ts";
+import { googleController } from "./controllers/google.ts";
 import { homeAction } from "./controllers/home.tsx";
 import { jwksAction } from "./controllers/jwks.ts";
 import { meAction } from "./controllers/me.tsx";
@@ -38,6 +39,7 @@ import {
   rpApiMiddleware,
   userApiMiddleware,
 } from "#server/middlewares.ts";
+import { googleOAuth } from "#server/config.ts";
 
 const router = createRouter({ middleware });
 
@@ -55,6 +57,7 @@ router.map(routes.oauth, {
   actions: {
     authorize: oauthAuthorizeAction,
     token: oauthController.token,
+    register: oauthController.register,
   },
 });
 
@@ -66,6 +69,25 @@ router.map(routes.auth.webauthn, {
   middleware: authMiddleware,
   ...webauthnController,
 });
+
+// Google sign-in — only when GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are
+// set. Unmapped, both paths fall through to the router's 404.
+if (googleOAuth) {
+  router.post(routes.auth.googleStart, {
+    middleware: authMiddleware,
+    handler: googleController.start,
+  });
+  router.get(routes.googleCallback, googleController.callback);
+  router.post(routes.googleTransfer, googleController.transfer);
+  router.map(routes.userApi.google, {
+    middleware: userApiMiddleware,
+    actions: {
+      status: googleController.status,
+      link: googleController.link,
+      unlink: googleController.unlink,
+    },
+  });
+}
 
 // userApi: layer — authenticated user APIs (User in context).
 router.map(routes.userApi, {
