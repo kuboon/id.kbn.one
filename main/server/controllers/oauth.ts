@@ -1,7 +1,7 @@
 /**
  * OAuth 2.1 Authorization Server endpoints for MCP clients.
  *
- * Phase 1: metadata + token endpoint. The interactive `/oauth/authorize`
+ * Metadata, token endpoint and Dynamic Client Registration. The interactive `/oauth/authorize`
  * (passkey login + consent → authorization code) lands in a follow-up; the
  * code-issuing helper it will call lives in `lib/oauth/tokens.ts`.
  */
@@ -9,6 +9,7 @@
 import type { RequestContext } from "@remix-run/fetch-router";
 
 import { setNoStore } from "../middleware/auth.ts";
+import { DcrError, registerClient } from "../lib/oauth/dcr.ts";
 import { authorizationServerMetadata } from "../lib/oauth/metadata.ts";
 import {
   exchangeAuthCode,
@@ -28,6 +29,8 @@ const oauthErrorResponse = (
       { status },
     ),
   );
+
+const MAX_REGISTRATION_BYTES = 16 * 1024;
 
 const tokenResponse = (set: TokenSet): Response =>
   setNoStore(Response.json(set));
@@ -81,6 +84,38 @@ export const oauthController = {
     } catch (error) {
       if (error instanceof OAuthError) {
         return oauthErrorResponse(error.error, error.status, error.description);
+      }
+      throw error;
+    }
+  },
+
+  /** POST /oauth/register — Dynamic Client Registration (RFC 7591). */
+  async register(context: RequestContext): Promise<Response> {
+    const text = await context.request.text();
+    if (text.length > MAX_REGISTRATION_BYTES) {
+      return oauthErrorResponse(
+        "invalid_client_metadata",
+        400,
+        "request too large",
+      );
+    }
+    let body: unknown;
+    try {
+      body = JSON.parse(text);
+    } catch {
+      return oauthErrorResponse(
+        "invalid_client_metadata",
+        400,
+        "body must be JSON",
+      );
+    }
+    try {
+      return setNoStore(Response.json(await registerClient(body), {
+        status: 201,
+      }));
+    } catch (error) {
+      if (error instanceof DcrError) {
+        return oauthErrorResponse(error.error, 400, error.message);
       }
       throw error;
     }

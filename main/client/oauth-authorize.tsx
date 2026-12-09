@@ -1,7 +1,7 @@
 /**
  * OAuth consent page (`/oauth/authorize`) — Remix v3 clientEntry.
  *
- * The server has already validated the request and resolved the CIMD client;
+ * The server has already validated the request and resolved the client;
  * it passes the display fields plus a signed `requestToken`. This component
  * signs the user in with a passkey (reusing the IdP DPoP flow), shows a
  * consent prompt, and on approval posts to `/oauth/authorize/approve` — then

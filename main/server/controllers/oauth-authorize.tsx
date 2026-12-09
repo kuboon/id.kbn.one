@@ -1,7 +1,7 @@
 /**
  * OAuth 2.1 authorization endpoint (interactive) for MCP clients.
  *
- *   GET  /oauth/authorize         — validate params + resolve the CIMD client,
+ *   GET  /oauth/authorize         — validate params + resolve the client (DCR or CIMD),
  *                                    then render the passkey-login + consent
  *                                    page (`<OAuthAuthorize />` clientEntry).
  *   POST /oauth/authorize/approve — (DPoP + signed-in user) turn the approved
@@ -24,6 +24,7 @@ import {
   redirectUriAllowed,
   resolveCimdClient,
 } from "../lib/oauth/cimd.ts";
+import { resolveRegisteredClient } from "../lib/oauth/dcr.ts";
 import { DEFAULT_SCOPE } from "../lib/oauth/metadata.ts";
 import {
   completeAuthorization,
@@ -61,6 +62,19 @@ const isAbsoluteUrl = (value: string): boolean => {
   }
 };
 
+/** Fallback label on the consent page: the CIMD host, or the raw id. */
+const clientDisplayName = (clientId: string): string =>
+  isAbsoluteUrl(clientId) ? new URL(clientId).host : clientId;
+
+/**
+ * Where the code goes, for the consent page: the origin, or the whole URI for
+ * a native app's private-use scheme, whose origin is the opaque "null".
+ */
+const redirectLabel = (redirectUri: string): string => {
+  const { origin } = new URL(redirectUri);
+  return origin === "null" ? redirectUri : origin;
+};
+
 export const oauthAuthorizeAction = async (
   context: RequestContext,
 ): Promise<Response> => {
@@ -74,7 +88,9 @@ export const oauthAuthorizeAction = async (
   if (!clientId) return errorPage(context, "client_id is required");
   let client;
   try {
-    client = await resolveCimdClient(clientId);
+    // A registered (DCR) client first; anything else must be a CIMD URL.
+    client = await resolveRegisteredClient(clientId) ??
+      await resolveCimdClient(clientId);
   } catch (error) {
     const detail = error instanceof CimdError ? error.message : "unknown";
     return errorPage(context, `invalid client_id: ${detail}`);
@@ -118,11 +134,11 @@ export const oauthAuthorizeAction = async (
   return renderPage(
     context,
     <OAuthAuthorize
-      clientName={client.clientName ?? new URL(clientId).host}
+      clientName={client.clientName ?? clientDisplayName(clientId)}
       resource={resource}
       scope={scope}
       requestToken={requestToken}
-      redirectOrigin={new URL(redirectUri).origin}
+      redirectOrigin={redirectLabel(redirectUri)}
       googleEnabled={!!googleOAuth}
     />,
   );
