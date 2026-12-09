@@ -13,12 +13,26 @@ import type { KvRepo } from "@kbn/kv/types.ts";
 import {
   googleAuthStateRepo,
   googleSubjectRepo,
+  googleTransferRepo,
   userGoogleRepo,
 } from "../repositories.ts";
-import type { GoogleAuthState } from "./google.ts";
+import type { GoogleAuthState, GoogleTransfer } from "./google.ts";
+
+/** Take a value out of a store, so it can be used once only. */
+const consume = async <T>(entry: {
+  update(fn: (current: T | null) => T | null): Promise<{ ok: boolean }>;
+}): Promise<T | null> => {
+  let found: T | null = null;
+  const result = await entry.update((current) => {
+    found = current;
+    return null;
+  });
+  return result.ok ? found : null;
+};
 
 export interface GoogleAccountStores {
   states: KvRepo<GoogleAuthState>;
+  transfers: KvRepo<GoogleTransfer>;
   subjects: KvRepo<string>;
   users: KvRepo<string>;
 }
@@ -34,12 +48,22 @@ export const createGoogleAccounts = (stores: GoogleAccountStores) => ({
    * unknown, expired, or another request consumed it first.
    */
   async consumeState(state: string): Promise<GoogleAuthState | null> {
-    let found: GoogleAuthState | null = null;
-    const result = await stores.states.entry(state).update((current) => {
-      found = current;
-      return null;
-    });
-    return result.ok ? found : null;
+    return await consume(stores.states.entry(state));
+  },
+
+  async saveTransfer(token: string, value: GoogleTransfer): Promise<void> {
+    const result = await stores.transfers.entry(token).update(() => value);
+    if (!result.ok) throw new Error("Unable to store the pending link");
+  },
+
+  /** Take a pending transfer out, so it can be confirmed once only. */
+  async consumeTransfer(token: string): Promise<GoogleTransfer | null> {
+    return await consume(stores.transfers.entry(token));
+  },
+
+  /** The userId this Google subject signs in to, or `null`. */
+  async ownerOf(sub: string): Promise<string | null> {
+    return await stores.subjects.entry(sub).get();
   },
 
   /**
@@ -91,6 +115,39 @@ export const createGoogleAccounts = (stores: GoogleAccountStores) => ({
     return "linked";
   },
 
+  /**
+   * Move a Google account from `fromUserId` to `userId`. `"changed"` when it
+   * no longer belongs to `fromUserId` (it moved or was unlinked meanwhile), so
+   * a stale confirmation never takes it from someone else.
+   */
+  async move(
+    userId: string,
+    sub: string,
+    fromUserId: string,
+  ): Promise<"linked" | "changed"> {
+    if (userId === fromUserId) return "changed";
+    const subjectEntry = stores.subjects.entry(sub);
+    if (await subjectEntry.get() !== fromUserId) return "changed";
+
+    const previous = await stores.users.entry(userId).get();
+    if (previous && previous !== sub) {
+      await stores.subjects.entry(previous).update((current) =>
+        current === userId ? null : current
+      );
+    }
+
+    // The authoritative side first: from here on it signs in to `userId`.
+    await subjectEntry.update((current) =>
+      current === fromUserId ? userId : current
+    );
+    if (await subjectEntry.get() !== userId) return "changed";
+    await stores.users.entry(fromUserId).update((current) =>
+      current === sub ? null : current
+    );
+    await stores.users.entry(userId).update(() => sub);
+    return "linked";
+  },
+
   /** Drop the user's Google link, if any. Also called when the account is deleted. */
   async unlinkUser(userId: string): Promise<void> {
     const entry = stores.users.entry(userId);
@@ -107,6 +164,7 @@ export const createGoogleAccounts = (stores: GoogleAccountStores) => ({
 
 export const googleAccounts = createGoogleAccounts({
   states: googleAuthStateRepo,
+  transfers: googleTransferRepo,
   subjects: googleSubjectRepo,
   users: userGoogleRepo,
 });

@@ -1,4 +1,10 @@
-import { assert, assertEquals, assertRejects, assertThrows } from "@std/assert";
+import {
+  assert,
+  assertEquals,
+  assertRejects,
+  assertStringIncludes,
+  assertThrows,
+} from "@std/assert";
 
 import router from "../router.ts";
 import type { AuthContext, UserApiContext } from "../middlewares.ts";
@@ -6,6 +12,7 @@ import { DpopSession } from "../middleware/dpop.ts";
 import { User } from "../middleware/user.ts";
 import { credentialRepository } from "../lib/passkey.ts";
 import { googleAccounts } from "../lib/google-account.ts";
+import { sessionRepository } from "../lib/session.ts";
 import {
   exchangeCode,
   GoogleSignInError,
@@ -367,24 +374,140 @@ Deno.test("google: a passkey user links Google, then signs in with it", async ()
   await googleAccounts.unlinkUser(userId);
 });
 
-Deno.test("google: a Google account another user holds is not moved", async () => {
-  const sub = `sub-${crypto.randomUUID()}`;
-  const owner = await googleAccounts.userIdFor(sub);
+const addPasskey = async (userId: string) => {
+  const now = Date.now();
+  await credentialRepository.addCredential({
+    id: `cred-${crypto.randomUUID()}`,
+    userId,
+    nickname: "test",
+    publicKey: "x",
+    counter: 0,
+    createdAt: now,
+    updatedAt: now,
+  });
+};
+
+/** Link `sub` to a new passkey user from a signed-in session; the callback. */
+const linkAsNewUser = async (sub: string, code: string) => {
   const controller = createGoogleController(config, {
     fetch: fakeGoogle((nonce) => validClaims(nonce, sub)),
   });
   const userId = `passkey-user-${crypto.randomUUID()}`;
-  const { state, nonce } = await linkStart(controller, thumbprint(), userId);
-  nonceFor.set("link-3", nonce);
-  const res = await controller.callback(
-    callbackContext({ state, code: "link-3" }),
+  const jkt = thumbprint();
+  await sessionRepository.update(jkt, () => ({ userId }));
+  const { state, nonce } = await linkStart(controller, jkt, userId);
+  nonceFor.set(code, nonce);
+  const res = await controller.callback(callbackContext({ state, code }));
+  return { controller, userId, jkt, res };
+};
+
+/** POST the confirmation page's form. */
+const confirmTransfer = (
+  controller: ReturnType<typeof createGoogleController>,
+  token: string,
+) =>
+  controller.transfer(
+    {
+      request: new Request("http://localhost:3000/google/transfer", {
+        method: "POST",
+        body: new URLSearchParams({ token }),
+      }),
+    } as unknown as Parameters<typeof controller.transfer>[0],
   );
-  assertEquals(res.status, 409);
-  await res.body?.cancel();
+
+const transferToken = async (res: Response) => {
+  assertEquals(res.status, 200);
+  const html = await res.text();
+  assertStringIncludes(html, 'action="/google/transfer"');
+  return html.match(/name="token" value="([^"]+)"/)![1];
+};
+
+Deno.test("google: a Google account moves at once from a user who has a passkey", async () => {
+  const sub = `sub-${crypto.randomUUID()}`;
+  const owner = await googleAccounts.userIdFor(sub);
+  await addPasskey(owner);
+
+  const { controller, userId, res } = await linkAsNewUser(sub, "move-1");
+  assertEquals(res.status, 303);
+  assertEquals(res.headers.get("location"), "http://localhost:3000/me");
+  assertEquals(await googleAccounts.ownerOf(sub), userId);
+  assertEquals(await linked(controller, userId), true);
+  assertEquals(await linked(controller, owner), false);
+
+  await googleAccounts.unlinkUser(userId);
+  await credentialRepository.deleteCredentialsByUserId(owner);
+});
+
+Deno.test("google: taking a Google-only user's Google account asks first", async () => {
+  const sub = `sub-${crypto.randomUUID()}`;
+  const owner = await googleAccounts.userIdFor(sub);
+
+  const { controller, userId, res } = await linkAsNewUser(sub, "move-2");
+  const token = await transferToken(res);
+  // Nothing has moved until the user confirms.
+  assertEquals(await googleAccounts.ownerOf(sub), owner);
   assertEquals(await linked(controller, userId), false);
-  assertEquals(await googleAccounts.userIdFor(sub), owner);
+
+  const ok = await confirmTransfer(controller, token);
+  assertEquals(ok.status, 303);
+  assertEquals(ok.headers.get("location"), "http://localhost:3000/me");
+  assertEquals(await googleAccounts.ownerOf(sub), userId);
+  assertEquals(await linked(controller, userId), true);
+  assertEquals(await linked(controller, owner), false);
+
+  // The token confirms once only.
+  const again = await confirmTransfer(controller, token);
+  assertEquals(again.status, 400);
+  await again.body?.cancel();
+
+  await googleAccounts.unlinkUser(userId);
+});
+
+Deno.test("google: a confirmation is refused once the session has signed out", async () => {
+  const sub = `sub-${crypto.randomUUID()}`;
+  const owner = await googleAccounts.userIdFor(sub);
+
+  const { controller, userId, jkt, res } = await linkAsNewUser(sub, "move-3");
+  const token = await transferToken(res);
+  await sessionRepository.update(jkt, () => null);
+
+  const refused = await confirmTransfer(controller, token);
+  assertEquals(refused.status, 409);
+  await refused.body?.cancel();
+  assertEquals(await googleAccounts.ownerOf(sub), owner);
+  assertEquals(await linked(controller, userId), false);
 
   await googleAccounts.unlinkUser(owner);
+});
+
+Deno.test("google: a stale confirmation never takes the account from a new holder", async () => {
+  const sub = `sub-${crypto.randomUUID()}`;
+  const owner = await googleAccounts.userIdFor(sub);
+
+  const { controller, userId, res } = await linkAsNewUser(sub, "move-4");
+  const token = await transferToken(res);
+  // Meanwhile the Google account went to someone else.
+  const other = `other-${crypto.randomUUID()}`;
+  assertEquals(await googleAccounts.move(other, sub, owner), "linked");
+
+  const refused = await confirmTransfer(controller, token);
+  assertEquals(refused.status, 409);
+  await refused.body?.cancel();
+  assertEquals(await googleAccounts.ownerOf(sub), other);
+  assertEquals(await linked(controller, userId), false);
+
+  await googleAccounts.unlinkUser(other);
+});
+
+Deno.test("google: the transfer route is not mapped without config", async () => {
+  const res = await router.fetch(
+    new Request("http://localhost/google/transfer", {
+      method: "POST",
+      body: new URLSearchParams({ token: "x" }),
+    }),
+  );
+  assertEquals(res.status, 404);
+  await res.body?.cancel();
 });
 
 Deno.test("google: unlinking needs a passkey to fall back on", async () => {
@@ -399,16 +522,7 @@ Deno.test("google: unlinking needs a passkey to fall back on", async () => {
   await refused.body?.cancel();
   assertEquals(await linked(controller, userId), true);
 
-  const now = Date.now();
-  await credentialRepository.addCredential({
-    id: `cred-${crypto.randomUUID()}`,
-    userId,
-    nickname: "test",
-    publicKey: "x",
-    counter: 0,
-    createdAt: now,
-    updatedAt: now,
-  });
+  await addPasskey(userId);
   const ok = await del();
   assertEquals(ok.status, 200);
   await ok.body?.cancel();

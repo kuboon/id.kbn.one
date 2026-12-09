@@ -11,7 +11,7 @@ import type { Session } from "@remix-run/session";
 import type { PasskeyCredential } from "@kuboon/passkeys/remix";
 
 import { createRepo } from "#server/kv-backend.ts";
-import type { GoogleAuthState } from "./lib/google.ts";
+import type { GoogleAuthState, GoogleTransfer } from "./lib/google.ts";
 import type { StoredFeedback } from "./lib/feedback/service.ts";
 import type { UserProfile } from "./lib/profile.ts";
 import type {
@@ -75,6 +75,15 @@ export const userProfileRepo = createRepo<UserProfile>(["user", "profile"]);
  */
 export const googleAuthStateRepo = createRepo<GoogleAuthState>(
   ["google", "state"],
+  { expireIn: 1000 * 60 * 10 },
+);
+
+/**
+ * Google links waiting on the user's confirmation to move them from another
+ * user, keyed by a one-time token on the confirmation page.
+ */
+export const googleTransferRepo = createRepo<GoogleTransfer>(
+  ["google", "transfer"],
   { expireIn: 1000 * 60 * 10 },
 );
 

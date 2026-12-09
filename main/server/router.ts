@@ -77,6 +77,7 @@ if (googleOAuth) {
     handler: googleController.start,
   });
   router.get(routes.googleCallback, googleController.callback);
+  router.post(routes.googleTransfer, googleController.transfer);
   router.map(routes.userApi.google, {
     middleware: userApiMiddleware,
     actions: {

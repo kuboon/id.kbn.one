@@ -52,6 +52,21 @@ export interface GoogleAuthState {
   linkUserId?: string;
 }
 
+/**
+ * A link that waits for the user's go-ahead because it would take the Google
+ * account away from another user who has no passkey to fall back on.
+ */
+export interface GoogleTransfer {
+  /** The user the Google account moves to. */
+  userId: string;
+  sub: string;
+  /** The user who holds it now. */
+  fromUserId: string;
+  /** The DPoP session that started the link: it must still be `userId`'s. */
+  thumbprint: string;
+  returnTo: string;
+}
+
 const randomToken = (bytes = 32): string =>
   crypto.getRandomValues(new Uint8Array(bytes)).toBase64({
     alphabet: "base64url",

@@ -29,6 +29,8 @@ export const routes = route({
   }),
   // Google redirects the browser here: a navigation, so no DPoP proof.
   googleCallback: get("/google/callback"),
+  // The confirmation page's form: a navigation as well.
+  googleTransfer: post("/google/transfer"),
 
   // `userApi:` — operations that require a signed-in user. Routes here see
   // `context.get(User)` (id + logout()) instead of touching DPoP directly.

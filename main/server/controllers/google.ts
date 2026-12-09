@@ -10,6 +10,8 @@
  *                           current user instead of signing in.
  * DELETE /google          — (signed in) unlink, unless it is the user's only
  *                           way to sign in.
+ * POST   /google/transfer — (form) confirm moving a Google account from a
+ *                           user who would be left without a way to sign in.
  */
 
 import type { RequestContext } from "@remix-run/fetch-router";
@@ -29,6 +31,7 @@ import {
 import { googleAccounts } from "../lib/google-account.ts";
 import { credentialRepository } from "../lib/passkey.ts";
 import { sessionRepository } from "../lib/session.ts";
+import { sessionRepo } from "../repositories.ts";
 import { AuthRequiredError, setNoStore } from "../middleware/auth.ts";
 import { DpopSession } from "../middleware/dpop.ts";
 import { User } from "../middleware/user.ts";
@@ -58,6 +61,47 @@ const errorPage = (
       { status, headers: { "content-type": "text/html; charset=utf-8" } },
     ),
   );
+
+const escapeHtml = (value: string): string =>
+  value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/**
+ * Asks before taking a Google account from a user who signs in with nothing
+ * else. The token is the only thing that can confirm it, and only once.
+ */
+const transferPage = (token: string, back: string): Response =>
+  setNoStore(
+    new Response(
+      `<!doctype html><meta charset="utf-8">` +
+        `<meta name="viewport" content="width=device-width, initial-scale=1">` +
+        `<title>kbn.one ID</title>` +
+        `<h1>Google アカウントを移しますか？</h1>` +
+        `<p>この Google アカウントは、別の kbn.one ID アカウントで使われています。` +
+        `そのアカウントにはパスキーがないため、連携をこのアカウントに移すと、` +
+        `そのアカウントには二度とサインインできなくなります。</p>` +
+        `<form method="post" action="/google/transfer">` +
+        `<input type="hidden" name="token" value="${escapeHtml(token)}">` +
+        `<button type="submit">このアカウントに移す</button> ` +
+        `<a href="${escapeHtml(back)}">やめる</a></form>`,
+      {
+        status: 200,
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "referrer-policy": "no-referrer",
+        },
+      },
+    ),
+  );
+
+/** The userId the DPoP session with this thumbprint is signed in as. */
+const sessionUserId = async (
+  thumbprint: string,
+): Promise<string | undefined> => {
+  const data = await sessionRepo.entry(thumbprint).get() as
+    | [{ userId?: string }, unknown]
+    | null;
+  return data?.[0]?.userId;
+};
 
 export const createGoogleController = (
   config: GoogleOAuthConfig | undefined,
@@ -134,6 +178,49 @@ export const createGoogleController = (
       return setNoStore(Response.json({ linked: false }));
     },
 
+    async transfer(context: RequestContext): Promise<Response> {
+      if (!config) return notFound();
+      let token: FormDataEntryValue | null = null;
+      try {
+        token = (await context.request.formData()).get("token");
+      } catch {
+        // Not a form: falls through to the missing-token page.
+      }
+      const transfer = typeof token === "string" && token
+        ? await googleAccounts.consumeTransfer(token)
+        : null;
+      const what = "連携";
+      if (!transfer) {
+        return errorPage(
+          "確認の有効期限が切れています。もう一度お試しください",
+          400,
+          { back: "/me", what },
+        );
+      }
+      // Only the session that started the link may finish it: not one that
+      // has since signed out or into someone else.
+      if (await sessionUserId(transfer.thumbprint) !== transfer.userId) {
+        return errorPage(
+          "サインインの状態が変わりました。もう一度お試しください",
+          409,
+          { back: transfer.returnTo, what },
+        );
+      }
+      const moved = await googleAccounts.move(
+        transfer.userId,
+        transfer.sub,
+        transfer.fromUserId,
+      );
+      if (moved !== "linked") {
+        return errorPage(
+          "この Google アカウントの連携先が変わりました。もう一度お試しください",
+          409,
+          { back: transfer.returnTo, what },
+        );
+      }
+      return redirectTo(transfer.returnTo);
+    },
+
     async callback(context: RequestContext): Promise<Response> {
       if (!config) return notFound();
       const params = new URL(context.request.url).searchParams;
@@ -171,15 +258,38 @@ export const createGoogleController = (
       }
 
       if (state.linkUserId) {
-        const result = await googleAccounts.link(state.linkUserId, sub);
-        if (result === "in_use") {
-          return errorPage(
+        const userId = state.linkUserId;
+        if (await googleAccounts.link(userId, sub) === "linked") {
+          return redirectTo(state.returnTo);
+        }
+        // Signing in to Google proves the user holds that Google account, so
+        // it may move here. If its current user still has a passkey it moves
+        // at once; if Google is their only way in, moving it locks them out,
+        // so ask first.
+        const fromUserId = await googleAccounts.ownerOf(sub);
+        const inUse = () =>
+          errorPage(
             "この Google アカウントは別のアカウントで使われています",
             409,
             { back: state.returnTo, what: "連携" },
           );
+        if (!fromUserId || fromUserId === userId) return inUse();
+        const passkeys = await credentialRepository.getCredentialsByUserId(
+          fromUserId,
+        );
+        if (passkeys.length > 0) {
+          const moved = await googleAccounts.move(userId, sub, fromUserId);
+          return moved === "linked" ? redirectTo(state.returnTo) : inUse();
         }
-        return redirectTo(state.returnTo);
+        const token = newState();
+        await googleAccounts.saveTransfer(token, {
+          userId,
+          sub,
+          fromUserId,
+          thumbprint: state.thumbprint,
+          returnTo: state.returnTo,
+        });
+        return transferPage(token, state.returnTo);
       }
 
       const userId = await googleAccounts.userIdFor(sub);

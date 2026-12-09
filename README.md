@@ -191,8 +191,14 @@ userId の対応（`google/subject/<sub>`、逆引き `user/google/<userId>`）�
 
 - Google で作ったアカウントには `/me` からパスキーを追加できる
 - パスキーのアカウントには `/me` の「Google を連携」（`POST /google/link`）で
-  Google を紐付けられる。callback は state に残した userId に `sub` を結ぶ。その
-  `sub` が既に別のユーザーのものなら 409 で断り、移し替えはしない
+  Google を紐付けられる。callback は state に残した userId に `sub` を結ぶ
+- その `sub` が既に別のユーザー B のものなら、連携をこちらに移す。Google
+  にサインインできた時点で、その Google アカウントの持ち主だと分かるため
+  - B にパスキーがあれば、B はパスキーでサインインし続けられるので、そのまま移す
+  - B が Google だけのアカウントなら、移すと B にはサインインできなくなるので
+    確認ページを出す。確認は一度きりのトークン（10 分）を付けた
+    `POST /google/transfer` で、連携を始めたセッションがまだ同じユーザーで
+    サインインしていて、`sub` がまだ B のものであるときだけ移す
 - 解除（`DELETE /google`）はパスキーが 1 つ以上あるときだけ。無ければ 409
 
 有効にするには Google Cloud Console で「ウェブ アプリケーション」の OAuth
