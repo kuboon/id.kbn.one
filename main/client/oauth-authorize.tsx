@@ -23,6 +23,7 @@ import {
   isPasskeyBlocked,
   type PasskeySupport,
   passkeySupportNotice,
+  showGuideIfWebAuthnMissing,
   showPasskeyGuide,
 } from "./lib/passkey-support.ts";
 import { startGoogleSignIn } from "./lib/google-signin.ts";
@@ -158,6 +159,7 @@ export const OAuthAuthorize = clientEntry(
         await passkeyClient.authenticate();
         afterLogin();
       } catch (error) {
+        if (showGuideIfWebAuthnMissing()) passkeySupport = "unsupported";
         handleError(error, "サインインに失敗しました");
       } finally {
         busy.signin = false;
@@ -194,6 +196,7 @@ export const OAuthAuthorize = clientEntry(
         if (nickname) await saveNickname(nickname);
         afterLogin();
       } catch (error) {
+        if (showGuideIfWebAuthnMissing()) passkeySupport = "unsupported";
         handleError(error, "アカウントの作成に失敗しました");
       } finally {
         busy.register = false;

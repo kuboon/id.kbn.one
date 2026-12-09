@@ -20,6 +20,7 @@ import {
   isPasskeyBlocked,
   type PasskeySupport,
   passkeySupportNotice,
+  showGuideIfWebAuthnMissing,
   showPasskeyGuide,
 } from "./lib/passkey-support.ts";
 import { startGoogleSignIn } from "./lib/google-signin.ts";
@@ -136,6 +137,7 @@ export const Index = clientEntry(
         setStatus("サインインに成功しました。", "success");
         await goToDashboard();
       } catch (error) {
+        if (showGuideIfWebAuthnMissing()) passkeySupport = "unsupported";
         const message = error instanceof Error ? error.message : String(error);
         setStatus(
           message
@@ -165,6 +167,10 @@ export const Index = clientEntry(
 
     const createAccount = async (rawNickname: string) => {
       if (busy.register || !passkeyClient) return;
+      if (isPasskeyBlocked(passkeySupport)) {
+        showPasskeyGuide();
+        return;
+      }
       const nickname = rawNickname.trim().slice(0, 64);
       busy.register = true;
       handle.update();
@@ -175,6 +181,7 @@ export const Index = clientEntry(
         setStatus("アカウントを作成しました。", "success");
         await goToDashboard();
       } catch (error) {
+        if (showGuideIfWebAuthnMissing()) passkeySupport = "unsupported";
         let message = "パスキーの設定に失敗しました。";
         let kind: AlertKind = "error";
         if (error instanceof DOMException) {

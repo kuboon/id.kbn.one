@@ -27,6 +27,7 @@ import { createClient } from "@kuboon/passkeys";
 import { init as initDpop } from "@kuboon/dpop";
 import { confirmDialog } from "./lib/confirm-dialog.ts";
 import { startGoogleSignIn } from "./lib/google-signin.ts";
+import { showGuideIfWebAuthnMissing } from "./lib/passkey-support.ts";
 import {
   createPushManager,
   type PushManager,
@@ -336,6 +337,7 @@ export const Me = clientEntry(
         );
         await reloadAccount();
       } catch (e) {
+        showGuideIfWebAuthnMissing();
         let message = "パスキーの追加に失敗しました。";
         let kind: AlertKind = "error";
         if (e instanceof DOMException) {
