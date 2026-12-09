@@ -26,6 +26,7 @@ import {
 import { createClient } from "@kuboon/passkeys";
 import { init as initDpop } from "@kuboon/dpop";
 import { confirmDialog } from "./lib/confirm-dialog.ts";
+import { startGoogleSignIn } from "./lib/google-signin.ts";
 import {
   createPushManager,
   type PushManager,
@@ -56,6 +57,8 @@ interface Account {
 }
 
 export interface MeProps {
+  /** Show Google linking (only when the server has Google configured). */
+  googleEnabled?: boolean;
   [key: string]: SerializableValue;
 }
 
@@ -97,6 +100,9 @@ const extractErrorMessage = async (response: Response): Promise<string> => {
 export const Me = clientEntry(
   "/me.js#Me",
   function Me(handle: Handle<MeProps>) {
+    const googleEnabled = handle.props.googleEnabled === true;
+    /** Whether a Google account is linked; `null` until loaded / disabled. */
+    let googleLinked: boolean | null = null;
     // ---------- State (lives across re-renders via setup-scope closure) ----
     let phase: "loading" | "ready" | "error" = "loading";
     let errorMessage: string | null = null;
@@ -124,6 +130,7 @@ export const Me = clientEntry(
       deleteAccount: false,
       addPasskey: false,
       saveNickname: false,
+      google: false,
     };
 
     let fetchDpop: typeof fetch | null = null;
@@ -423,6 +430,67 @@ export const Me = clientEntry(
       }
     };
 
+    const loadGoogle = async () => {
+      if (!googleEnabled || !fetchDpop) return;
+      try {
+        const r = await fetchDpop("/google");
+        if (r.ok) {
+          googleLinked = (await r.json() as { linked?: boolean }).linked ===
+            true;
+        }
+      } catch {
+        // Leave the card without a status; linking still works.
+      }
+    };
+
+    const linkGoogle = async () => {
+      if (!fetchDpop || busy.google) return;
+      busy.google = true;
+      handle.update();
+      try {
+        setStatus("Google に移動しています…");
+        // Same hand-off as sign-in, but `/google/link` attaches the Google
+        // account to this user instead of signing in as it.
+        await startGoogleSignIn(fetchDpop, "/me", "/google/link");
+      } catch (e) {
+        setStatus(
+          e instanceof Error && e.message
+            ? e.message
+            : "Google の連携を開始できませんでした。",
+          "error",
+        );
+        busy.google = false;
+        handle.update();
+      }
+    };
+
+    const unlinkGoogle = async () => {
+      if (!fetchDpop || busy.google) return;
+      const ok = await confirmDialog(
+        "Google の連携を解除すると、Google ではサインインできなくなります。続行しますか？",
+        { confirmLabel: "解除", danger: true },
+      );
+      if (!ok) return;
+      busy.google = true;
+      handle.update();
+      try {
+        const r = await fetchDpop("/google", { method: "DELETE" });
+        if (!r.ok) throw new Error(await extractErrorMessage(r));
+        googleLinked = false;
+        setStatus("Google の連携を解除しました。", "success");
+      } catch (e) {
+        setStatus(
+          e instanceof Error && e.message
+            ? e.message
+            : "Google の連携を解除できませんでした。",
+          "error",
+        );
+      } finally {
+        busy.google = false;
+        handle.update();
+      }
+    };
+
     const initialize = async () => {
       try {
         const dp = await initDpop();
@@ -443,6 +511,7 @@ export const Me = clientEntry(
           return;
         }
         account = await fetchAccount();
+        await loadGoogle();
         await pushManager.load(true);
         phase = "ready";
       } catch (e) {
@@ -648,6 +717,46 @@ export const Me = clientEntry(
                   </button>
                 </div>
               </div>
+
+              {googleEnabled && (
+                <div class="card bg-base-100">
+                  <div class="card-body">
+                    <header>
+                      <h2 class="card-title">Google</h2>
+                      <p class="text-sm text-base-content/60">
+                        {googleLinked
+                          ? "Google アカウントでもサインインできます。"
+                          : "Google アカウントを連携すると、Google でもこのアカウントにサインインできます。"}
+                      </p>
+                    </header>
+                    {googleLinked
+                      ? (
+                        <button
+                          type="button"
+                          disabled={busy.google}
+                          class="btn btn-ghost btn-sm text-error self-start"
+                          mix={[on("click", () => {
+                            void unlinkGoogle();
+                          })]}
+                        >
+                          連携を解除
+                        </button>
+                      )
+                      : (
+                        <button
+                          type="button"
+                          disabled={busy.google || googleLinked === null}
+                          class="btn btn-primary btn-sm self-start"
+                          mix={[on("click", () => {
+                            void linkGoogle();
+                          })]}
+                        >
+                          Google を連携
+                        </button>
+                      )}
+                  </div>
+                </div>
+              )}
 
               <div class="card bg-base-100">
                 <div class="card-body">

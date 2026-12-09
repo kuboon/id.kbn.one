@@ -61,12 +61,15 @@
         "AUTHORIZE_WHITELIST",
         "PUSH_CONTACT",
         "HOME_PORTAL_MCP_TOKEN",
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
         "DENO_KV_ACCESS_TOKEN"
       ],
       "net": [
         "kv.localhost:80",
         "kvdp.localhost:80",
-        "updates.push.services.mozilla.com"
+        "updates.push.services.mozilla.com",
+        "oauth2.googleapis.com"
       ],
       "read": [
         "."

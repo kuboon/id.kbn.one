@@ -15,6 +15,7 @@ import { type } from "arktype";
 import type { UserApiContext } from "../middlewares.ts";
 
 import { OAuthAuthorize } from "../../client/oauth-authorize.tsx";
+import { googleOAuth } from "../config.ts";
 import { setNoStore } from "../middleware/auth.ts";
 import { User } from "../middleware/user.ts";
 import { renderPage } from "../utils/render.tsx";
@@ -122,6 +123,7 @@ export const oauthAuthorizeAction = async (
       scope={scope}
       requestToken={requestToken}
       redirectOrigin={new URL(redirectUri).origin}
+      googleEnabled={!!googleOAuth}
     />,
   );
 };

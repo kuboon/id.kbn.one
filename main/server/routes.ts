@@ -24,7 +24,13 @@ export const routes = route({
   // base.
   auth: route({
     webauthn: route("webauthn", webauthnRoute),
+    // Google sign-in, only mapped when it is configured (see router.ts).
+    googleStart: post("/google/start"),
   }),
+  // Google redirects the browser here: a navigation, so no DPoP proof.
+  googleCallback: get("/google/callback"),
+  // The confirmation page's form: a navigation as well.
+  googleTransfer: post("/google/transfer"),
 
   // `userApi:` — operations that require a signed-in user. Routes here see
   // `context.get(User)` (id + logout()) instead of touching DPoP directly.
@@ -34,6 +40,13 @@ export const routes = route({
     accountDelete: del("/account"),
     // OAuth consent approval — needs a DPoP-bound signed-in user.
     oauthApprove: post("/oauth/authorize/approve"),
+
+    // Google link management; only mapped when Google sign-in is configured.
+    google: route("google", {
+      status: get("/"),
+      link: post("/link"),
+      unlink: del("/"),
+    }),
 
     credentials: route("credentials", {
       list: get("/"),
