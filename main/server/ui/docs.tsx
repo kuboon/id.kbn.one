@@ -417,9 +417,15 @@ await rp.sendFeedback({ kind: "bug", message: "保存ボタンが反応しない
           "別ドメインの remote MCP サーバ (OAuth のリソースサーバ) は、この IdP を OAuth 2.1 の認可サーバとして使える。ログインはパスキーで行う。",
         )}
         {p(
-          "クライアントの識別は DCR ではなく CIMD (Client ID Metadata Document)。",
+          "クライアントの識別は 2 通り。CIMD (Client ID Metadata Document) では ",
           <code>client_id</code>,
-          " はクライアント自身が公開する HTTPS のメタデータ URL で、IdP がそれを取得して検証する。事前の登録は要らない。",
+          " はクライアント自身が公開する HTTPS のメタデータ URL で、IdP がそれを取得して検証する。事前の登録は要らない。CIMD に対応していないクライアントは DCR (",
+          rfc(7591),
+          ") で ",
+          <code>POST /oauth/register</code>,
+          " に登録し、発行された ",
+          <code>client_id</code>,
+          " を使う。どちらも公開クライアントで、クライアントシークレットは無く PKCE で守る。",
         )}
         {p(
           "認可コード・アクセストークン・リフレッシュトークンはどれも ES256 署名の JWT。リフレッシュトークンは使うたびに替わり、使用済みのものが再び使われると検知する。アクセストークンの ",
@@ -438,10 +444,17 @@ await rp.sendFeedback({ kind: "bug", message: "保存ボタンが反応しない
             <code>GET /oauth/authorize</code> —{" "}
             <code>response_type=code</code>、PKCE (<code>S256</code>)、
             <code>resource</code>{" "}
-            ({rfc(8707)}) を検証し、CIMD でクライアントを解決して{" "}
-            <code>redirect_uri</code>{" "}
+            ({rfc(8707)}) を検証し、CIMD または DCR
+            の登録内容でクライアントを解決して <code>redirect_uri</code>{" "}
             を照合する。パスキーでのログインと同意のあと、認可コードを{" "}
             <code>redirect_uri?code&state</code> へ返す
+          </>,
+          <>
+            <code>POST /oauth/register</code> — DCR ({rfc(7591)})。
+            <code>redirect_uris</code> は <code>https:</code>、ループバックの
+            {" "}
+            <code>http:</code>、ネイティブアプリの独自スキームを受け付ける。
+            <code>token_endpoint_auth_method</code> は常に <code>none</code>
           </>,
           <>
             <code>POST /oauth/token</code> — <code>authorization_code</code>
@@ -452,7 +465,7 @@ await rp.sendFeedback({ kind: "bug", message: "保存ボタンが反応しない
         {p("MCP クライアントの認可リクエストの例:")}
         {code(`
 ${o}/oauth/authorize?response_type=code
-  &client_id=<CIMD URL>
+  &client_id=<CIMD URL または DCR で発行された client_id>
   &redirect_uri=<callback>
   &code_challenge=<S256>&code_challenge_method=S256
   &resource=https://mcp.example.com

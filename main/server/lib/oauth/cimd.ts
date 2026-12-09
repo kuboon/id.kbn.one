@@ -1,7 +1,8 @@
 /**
  * Client ID Metadata Documents (CIMD) — resolve an OAuth client whose
  * `client_id` is an HTTPS URL, by fetching the JSON metadata document it
- * self-publishes (MCP 2025-11-25). No client registry / DCR endpoint.
+ * self-publishes (MCP 2025-11-25). Clients without one register instead
+ * through `dcr.ts`.
  *
  * The IdP already fetches an RP's JWKS from a URL it controls
  * (`createRemoteJWKSet`); CIMD is the same pattern for client metadata.
@@ -129,8 +130,35 @@ export const resolveCimdClient = async (
   };
 };
 
-/** RFC-exact match of a requested redirect_uri against the document. */
+const LOOPBACK_IPS = ["127.0.0.1", "[::1]"];
+
+/**
+ * RFC 8252 §7.3: a native app listens on whatever loopback port it gets, so
+ * an `http:` redirect to a loopback IP literal matches whatever its port.
+ */
+const sameLoopbackIgnoringPort = (registered: string, requested: string) => {
+  let a: URL, b: URL;
+  try {
+    a = new URL(registered);
+    b = new URL(requested);
+  } catch {
+    return false;
+  }
+  if (a.protocol !== "http:" || b.protocol !== "http:") return false;
+  if (!LOOPBACK_IPS.includes(a.hostname) || a.hostname !== b.hostname) {
+    return false;
+  }
+  return a.pathname === b.pathname && a.search === b.search && !b.hash &&
+    !b.username && !b.password;
+};
+
+/**
+ * Match a requested redirect_uri against the client's registered ones:
+ * exactly, except for the port of a loopback IP redirect (RFC 8252 §7.3).
+ */
 export const redirectUriAllowed = (
   client: CimdClient,
   redirectUri: string,
-): boolean => client.redirectUris.includes(redirectUri);
+): boolean =>
+  client.redirectUris.includes(redirectUri) ||
+  client.redirectUris.some((u) => sameLoopbackIgnoringPort(u, redirectUri));

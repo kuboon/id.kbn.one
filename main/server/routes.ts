@@ -17,6 +17,8 @@ export const routes = route({
   oauth: route("oauth", {
     authorize: get("/authorize"),
     token: post("/token"),
+    // Dynamic Client Registration (RFC 7591).
+    register: post("/register"),
   }),
 
   // `auth:` — DPoP-bound passkey + raw session ops. Logical grouping only;

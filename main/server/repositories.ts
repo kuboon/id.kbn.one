@@ -11,6 +11,7 @@ import type { Session } from "@remix-run/session";
 import type { PasskeyCredential } from "@kuboon/passkeys/remix";
 
 import { createRepo } from "#server/kv-backend.ts";
+import type { RegisteredClient } from "./lib/oauth/dcr.ts";
 import type { GoogleAuthState, GoogleTransfer } from "./lib/google.ts";
 import type { StoredFeedback } from "./lib/feedback/service.ts";
 import type { UserProfile } from "./lib/profile.ts";
@@ -46,6 +47,16 @@ export const pushRateLimitRepo = createRepo<number>(["push", "ratelimit"]);
  * expire with the token, so no cleanup is needed.
  */
 export const oauthConsumedRepo = createRepo<boolean>(["oauth", "consumed"]);
+
+/**
+ * OAuth clients registered through `POST /oauth/register` (RFC 7591), keyed by
+ * their generated `client_id`. CIMD clients are not stored: their metadata is
+ * fetched from the `client_id` URL each time.
+ */
+export const oauthClientRepo = createRepo<RegisteredClient>([
+  "oauth",
+  "client",
+]);
 
 /**
  * Bug reports and requests from RP users, keyed by a monotonic ULID so a

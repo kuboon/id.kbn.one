@@ -57,6 +57,7 @@ router.map(routes.oauth, {
   actions: {
     authorize: oauthAuthorizeAction,
     token: oauthController.token,
+    register: oauthController.register,
   },
 });
 
