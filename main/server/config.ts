@@ -18,6 +18,18 @@ const authorizeWhitelist = (readEnv("AUTHORIZE_WHITELIST") ?? "")
  */
 const originAllowlist = buildOriginAllowlist(authorizeWhitelist);
 
+/**
+ * The instance's branding. The same code runs as several IdPs (id.kbn.one,
+ * id.urako.jp), each a Worker of its own with its own env, so what differs
+ * between them on screen is configuration rather than a branch on the host.
+ * `SITE_NAME` is the product name in titles and headings, `SITE_SHORT_NAME`
+ * the short form (PWA, notification titles), and `SITE_TAGLINE` an optional
+ * line under the heading on the landing page.
+ */
+const siteName = readEnv("SITE_NAME")?.trim() || "kbn.one ID";
+const siteShortName = readEnv("SITE_SHORT_NAME")?.trim() || "kbn.one";
+const siteTagline = readEnv("SITE_TAGLINE")?.trim() || "";
+
 const pushContact = readEnv("PUSH_CONTACT")?.trim() ||
   "mailto:o@kbn.one";
 
@@ -58,4 +70,7 @@ export {
   pushContact,
   rpID,
   rpName,
+  siteName,
+  siteShortName,
+  siteTagline,
 };

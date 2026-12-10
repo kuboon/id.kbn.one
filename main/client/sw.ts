@@ -9,4 +9,6 @@
 
 import { installPushHandlers } from "@remix-kbn/web-push/sw";
 
-installPushHandlers(self, { defaultTitle: "kbn.one" });
+// The same bundle is served by every instance, so the fallback title is the
+// host it was installed from rather than one instance's name.
+installPushHandlers(self, { defaultTitle: self.location.hostname });

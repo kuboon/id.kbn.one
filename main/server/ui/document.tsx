@@ -9,6 +9,7 @@
  */
 
 import { Frame, type Handle } from "@remix-run/ui";
+import { siteName } from "../config.ts";
 import { routes } from "../routes.ts";
 
 type DocumentProps = {
@@ -35,7 +36,7 @@ export function Document(handle: Handle<DocumentProps>) {
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#1d4ed8" />
-        <title>kbn.one ID</title>
+        <title>{siteName}</title>
         <link rel="icon" href="data:image/png;base64,iVBORw0KGgo=" />
         <link rel="manifest" href="/manifest.json" />
         <script async type="module" src="/mod.js"></script>
@@ -49,7 +50,7 @@ export function Document(handle: Handle<DocumentProps>) {
               href={routes.home.href()}
               rmx-target="content"
             >
-              kbn.one ID
+              {siteName}
             </a>
           </div>
           <nav class="navbar-end gap-2">

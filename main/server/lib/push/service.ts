@@ -1,4 +1,4 @@
-import { pushContact } from "../../config.ts";
+import { pushContact, siteShortName } from "../../config.ts";
 import {
   createPushSender,
   type PushSender,
@@ -366,7 +366,7 @@ export class PushService {
     id: string,
   ): Promise<PushNotificationResult> {
     return await this.sendNotification(userId, id, {
-      title: "kbn.one",
+      title: siteShortName,
       body:
         "通知が届きました。スマートフォンでも受け取れることを確認できます。",
       url: "/me",

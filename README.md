@@ -94,6 +94,32 @@ Deploy command は `npx cf deploy` でなければならない。`npx wrangler d
 deno task build && deno task build:worker && npx cf deploy --dry-run
 ```
 
+### インスタンス（id.kbn.one / id.urako.jp）
+
+同じコードを複数の IdP としてデプロイする。インスタンスごとに
+Worker・ドメイン・D1・
+環境変数が別で、コードとビルド済み資産は共有。`cloudflare.config.ts` は 1 つで、
+`instances` の表から `--mode` で選ぶ:
+
+| インスタンス  | Worker        | Deploy command               |
+| ------------- | ------------- | ---------------------------- |
+| `id.kbn.one`  | `id-kbn-one`  | `npx cf deploy`              |
+| `id.urako.jp` | `id-urako-jp` | `npx cf deploy --mode urako` |
+
+Workers Builds では同じリポジトリをそれぞれの Worker に接続し、Build command は
+共通（`sh scripts/cf-build.sh`）、Deploy command だけ上の表のとおりにする。
+
+画面の違いは Host を見て分けるのではなく、インスタンスの `SITE_*` 環境変数で出す
+（下の「環境変数」）。`/manifest.json` もそのためサーバーが返す（静的ファイルに
+置くと Workers Static Assets が先に答えてしまう）。
+
+新しいインスタンスを足すとき:
+
+1. ゾーン（例 `urako.jp`）が同じ Cloudflare アカウントにあること
+2. `instances` に追加。D1 は `{ name }` で書けば初回の `cf deploy` が作り、
+   テーブルはアプリが初回アクセスで作る（`lazyD1`）
+3. `rpId` は最初のパスキー登録以降は変えない（下の「`RP_ID` は変更しない」）
+
 ### ビルドの仕組み
 
 ビルドコンテナには Deno が無いので、`scripts/cf-build.sh` がピン留めした Deno
@@ -164,6 +190,10 @@ D1 には TTL が無いので、期限切れの行は cron (`scheduled`) で掃�
   の redirect_uri・CORS・`/rp/notifications` 共通）。scheme/port は無視。full
   origin での指定も可（hostname に正規化）
 - `PUSH_CONTACT` — VAPID の連絡先（例: `mailto:o@kbn.one`）
+- `SITE_NAME` — 画面・タイトル・PWA manifest に出す名前（既定 `kbn.one ID`）
+- `SITE_SHORT_NAME` — 短い名前。PWA の short_name と通知のタイトル（既定
+  `kbn.one`）
+- `SITE_TAGLINE` — ランディングページの見出しの下に出す一行（既定: なし）
 - `HOME_PORTAL_MCP_TOKEN` —
   フィードバックの報告先（ホームポータルのエージェント）の Bearer
   トークン。secret。無ければ D1 に保存するだけ

@@ -2,7 +2,7 @@
  * Build entrypoint: runs the JS bundler and the Tailwind/daisyui CSS
  * compiler in parallel, both writing into `main/bundled/`.
  *
- * Also mirrors static assets that don't need bundling (manifest, icons)
+ * Also mirrors static assets that don't need bundling (icons)
  * into the same directory so a single `staticFiles` middleware can serve
  * everything.
  */
@@ -18,9 +18,9 @@ const CLIENT = new URL("../client", import.meta.url).pathname;
 
 async function copyStaticAssets() {
   await ensureDir(BUNDLED);
-  await copy(`${CLIENT}/manifest.json`, `${BUNDLED}/manifest.json`, {
-    overwrite: true,
-  });
+  // No manifest.json: it names the instance, so the server renders it
+  // (`controllers/manifest.ts`). A copy here would shadow that route, because
+  // Workers Static Assets answer before the Worker runs.
   await copy(`${CLIENT}/icons`, `${BUNDLED}/icons`, { overwrite: true });
 }
 

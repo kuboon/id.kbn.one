@@ -8,6 +8,8 @@ export const routes = route({
   authorize: get("/authorize"),
   // The reference for RP developers.
   docs: get("/docs"),
+  // The PWA manifest; carries the instance's name, so not a static file.
+  manifest: get("/manifest.json"),
 
   // Public JWKS for verifiers (RFC 7517). No DPoP, no auth.
   jwks: get("/.well-known/jwks.json"),

@@ -21,6 +21,7 @@ import { submitFeedbackAction } from "./controllers/feedback.ts";
 import { googleController } from "./controllers/google.ts";
 import { homeAction } from "./controllers/home.tsx";
 import { jwksAction } from "./controllers/jwks.ts";
+import { manifestAction } from "./controllers/manifest.ts";
 import { meAction } from "./controllers/me.tsx";
 import { oauthController } from "./controllers/oauth.ts";
 import {
@@ -48,6 +49,7 @@ router.get(routes.home, homeAction);
 router.get(routes.me, meAction);
 router.get(routes.authorize, authorizeAction);
 router.get(routes.docs, docsAction);
+router.get(routes.manifest, manifestAction);
 router.get(routes.jwks, jwksAction);
 
 // OAuth AS — public endpoints (root middleware only).

@@ -30,6 +30,10 @@ type AlertKind = "info" | "success" | "warning" | "error";
 export interface IndexProps {
   /** Offer Google sign-in (only when the server has it configured). */
   googleEnabled?: boolean;
+  /** The instance's product name, for the heading. */
+  siteName?: string;
+  /** An optional line under the heading (empty: none). */
+  siteTagline?: string;
   [key: string]: SerializableValue;
 }
 
@@ -41,6 +45,8 @@ export const Index = clientEntry(
   "/index.js#Index",
   function Index(handle: Handle<IndexProps>) {
     const googleEnabled = handle.props.googleEnabled === true;
+    const siteName = handle.props.siteName ?? "ID";
+    const siteTagline = handle.props.siteTagline ?? "";
     let status: { message: string; kind: AlertKind } = {
       message: "パスキーに対応しているか確認しています…",
       kind: "info",
@@ -232,7 +238,9 @@ export const Index = clientEntry(
     return () => (
       <main class="mx-auto w-full max-w-md p-6 space-y-6">
         <header class="text-center">
-          <h1 class="text-3xl font-bold">kbn.one ID</h1>
+          <h1 class="text-3xl font-bold">{siteName}</h1>
+          {siteTagline && <p class="mt-2 text-base-content/70">{siteTagline}
+          </p>}
         </header>
 
         <div class="card card-border bg-base-100 shadow-sm">
