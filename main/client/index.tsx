@@ -1,5 +1,7 @@
 /**
- * Sign-in landing page (/) — Remix v3 clientEntry component.
+ * The sign-in card — Remix v3 clientEntry component. Each instance's landing
+ * page (`main/server/sites/<site>/landing.tsx`) places it wherever it likes; the
+ * card carries no branding of its own.
  *
  * Mirrors the structural choices of `client/me.tsx`: state lives in the
  * setup-scope closure, `handle.update()` triggers re-renders, and the
@@ -30,14 +32,6 @@ type AlertKind = "info" | "success" | "warning" | "error";
 export interface IndexProps {
   /** Offer Google sign-in (only when the server has it configured). */
   googleEnabled?: boolean;
-  /** The instance's product name, for the heading. */
-  siteName?: string;
-  /** An optional line under the heading (empty: none). */
-  siteTagline?: string;
-  /** An optional notice above the sign-in card (empty: none). */
-  siteNotice?: string;
-  /** Who runs this instance, at the foot of the page (empty: none). */
-  siteOperator?: string;
   [key: string]: SerializableValue;
 }
 
@@ -49,10 +43,6 @@ export const Index = clientEntry(
   "/index.js#Index",
   function Index(handle: Handle<IndexProps>) {
     const googleEnabled = handle.props.googleEnabled === true;
-    const siteName = handle.props.siteName ?? "ID";
-    const siteTagline = handle.props.siteTagline ?? "";
-    const siteNotice = handle.props.siteNotice ?? "";
-    const siteOperator = handle.props.siteOperator ?? "";
     let status: { message: string; kind: AlertKind } = {
       message: "パスキーに対応しているか確認しています…",
       kind: "info",
@@ -242,122 +232,102 @@ export const Index = clientEntry(
     }
 
     return () => (
-      <main class="mx-auto w-full max-w-md p-6 space-y-6">
-        <header class="text-center">
-          <h1 class="text-3xl font-bold">{siteName}</h1>
-          {siteTagline && <p class="mt-2 text-base-content/70">{siteTagline}
-          </p>}
-        </header>
-
-        {siteNotice && (
-          <div role="status" class="alert alert-warning alert-soft">
-            <span>{siteNotice}</span>
-          </div>
-        )}
-
-        <div class="card card-border bg-base-100 shadow-sm">
-          <div class="card-body gap-4">
-            <div class="flex flex-col gap-3">
+      <div class="card card-border bg-base-100 shadow-sm">
+        <div class="card-body gap-4">
+          <div class="flex flex-col gap-3">
+            <button
+              type="button"
+              disabled={busy.signin || busy.register || busy.google}
+              class="btn btn-primary btn-block"
+              mix={[on("click", () => {
+                void signIn();
+              })]}
+            >
+              パスキーでサインイン
+            </button>
+            {googleEnabled && (
               <button
                 type="button"
                 disabled={busy.signin || busy.register || busy.google}
-                class="btn btn-primary btn-block"
+                class="btn btn-outline btn-block"
                 mix={[on("click", () => {
-                  void signIn();
+                  void signInWithGoogle();
                 })]}
               >
-                パスキーでサインイン
+                Google でサインイン
               </button>
-              {googleEnabled && (
+            )}
+            {!registerMode
+              ? (
                 <button
                   type="button"
                   disabled={busy.signin || busy.register || busy.google}
                   class="btn btn-outline btn-block"
                   mix={[on("click", () => {
-                    void signInWithGoogle();
+                    registerMode = true;
+                    handle.update();
                   })]}
                 >
-                  Google でサインイン
+                  アカウントを作成
                 </button>
-              )}
-              {!registerMode
-                ? (
-                  <button
-                    type="button"
-                    disabled={busy.signin || busy.register || busy.google}
-                    class="btn btn-outline btn-block"
-                    mix={[on("click", () => {
-                      registerMode = true;
-                      handle.update();
-                    })]}
-                  >
-                    アカウントを作成
-                  </button>
-                )
-                : (
-                  <div class="flex flex-col gap-2">
-                    <input
-                      id={REGISTER_INPUT_ID}
-                      type="text"
-                      placeholder="ニックネーム（任意）"
-                      autocomplete="nickname"
-                      class="input input-bordered w-full"
+              )
+              : (
+                <div class="flex flex-col gap-2">
+                  <input
+                    id={REGISTER_INPUT_ID}
+                    type="text"
+                    placeholder="ニックネーム（任意）"
+                    autocomplete="nickname"
+                    class="input input-bordered w-full"
+                    disabled={busy.register}
+                  />
+                  <div class="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={busy.signin || busy.register || busy.google}
+                      class="btn btn-primary flex-1"
+                      mix={[on("click", () => {
+                        const input = document.getElementById(
+                          REGISTER_INPUT_ID,
+                        ) as HTMLInputElement | null;
+                        void createAccount(input?.value ?? "");
+                      })]}
+                    >
+                      登録
+                    </button>
+                    <button
+                      type="button"
                       disabled={busy.register}
-                    />
-                    <div class="flex gap-2">
-                      <button
-                        type="button"
-                        disabled={busy.signin || busy.register || busy.google}
-                        class="btn btn-primary flex-1"
-                        mix={[on("click", () => {
-                          const input = document.getElementById(
-                            REGISTER_INPUT_ID,
-                          ) as HTMLInputElement | null;
-                          void createAccount(input?.value ?? "");
-                        })]}
-                      >
-                        登録
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busy.register}
-                        class="btn btn-ghost flex-1"
-                        mix={[on("click", () => {
-                          registerMode = false;
-                          handle.update();
-                        })]}
-                      >
-                        キャンセル
-                      </button>
-                    </div>
+                      class="btn btn-ghost flex-1"
+                      mix={[on("click", () => {
+                        registerMode = false;
+                        handle.update();
+                      })]}
+                    >
+                      キャンセル
+                    </button>
                   </div>
-                )}
-            </div>
-
-            <div role="alert" class={`alert alert-${status.kind} alert-soft`}>
-              <span>{status.message}</span>
-            </div>
-
-            {isPasskeyBlocked(passkeySupport) && (
-              <button
-                type="button"
-                class="btn btn-ghost btn-sm btn-block"
-                mix={[on("click", () => {
-                  showPasskeyGuide();
-                })]}
-              >
-                パスキーを使う手順を見る
-              </button>
-            )}
+                </div>
+              )}
           </div>
-        </div>
 
-        {siteOperator && (
-          <footer class="text-center text-sm text-base-content/60">
-            {siteOperator}
-          </footer>
-        )}
-      </main>
+          <div role="alert" class={`alert alert-${status.kind} alert-soft`}>
+            <span>{status.message}</span>
+          </div>
+
+          {isPasskeyBlocked(passkeySupport) && (
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-block"
+              mix={[on("click", () => {
+                showPasskeyGuide();
+              })]}
+            >
+              パスキーを使う手順を見る
+            </button>
+          )}
+        </div>
+      </div>
     );
   },
 );

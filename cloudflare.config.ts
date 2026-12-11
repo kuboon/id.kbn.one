@@ -15,12 +15,15 @@ import { bindings, defineConfig, triggers } from "cf/config";
  * shared. `cf deploy` picks one with `--mode`: no mode is id.kbn.one, and
  * `cf deploy --mode urako` is id.urako.jp.
  *
- * What an instance shows on screen comes from its `SITE_*` values (see
- * `main/server/config.ts`), not from looking at the request's host.
+ * What an instance shows on screen is chosen by its `SITE` value, which names
+ * a site in `main/server/sites/` (names and its own landing page), not by
+ * looking at the request's host.
  */
 const instances = {
   kbn: {
     name: "id-kbn-one",
+    // The site in `main/server/sites/`: names and landing page.
+    site: "kbn",
     domain: "id.kbn.one",
     // By id alone (the database is named `id-kbn-one`). The dashboard holds
     // the binding without a name, and `cf deploy` runs strict: while the
@@ -40,16 +43,12 @@ const instances = {
     authorizeWhitelist: "kbn.one,kbn.deno.net,kuboon-tokyo.deno.net," +
       "kuboon.github.io,kuboon.workers.dev,localhost",
     pushContact: "mailto:o@kbn.one",
-    siteName: "kbn.one ID",
-    siteShortName: "kbn.one",
-    siteTagline: "",
-    siteNotice: "",
-    siteOperator: "",
     // Feedback is reported to the owner's home portal (see below).
     homePortal: true,
   },
   urako: {
     name: "id-urako-jp",
+    site: "urako",
     domain: "id.urako.jp",
     // By name: `cf deploy` provisions the database on the first deploy, and
     // the app creates its table on first use (`lazyD1`). Once it exists the
@@ -60,11 +59,6 @@ const instances = {
     rpName: "urako.jp",
     authorizeWhitelist: "urako.jp,localhost",
     pushContact: "mailto:o@kbn.one",
-    siteName: "urako.jp ID",
-    siteShortName: "urako.jp",
-    siteTagline: "埼玉県立浦和高等学校同窓会",
-    siteNotice: "現在試験運用中です",
-    siteOperator: "同窓会ホームページ委員会 大久保",
     // No home portal: feedback stays in this instance's D1.
     homePortal: false,
   },
@@ -134,11 +128,7 @@ export default defineConfig((ctx) => {
         IDP_ORIGIN: bindings.text(`https://${instance.domain}`),
         AUTHORIZE_WHITELIST: bindings.text(instance.authorizeWhitelist),
         PUSH_CONTACT: bindings.text(instance.pushContact),
-        SITE_NAME: bindings.text(instance.siteName),
-        SITE_SHORT_NAME: bindings.text(instance.siteShortName),
-        SITE_TAGLINE: bindings.text(instance.siteTagline),
-        SITE_NOTICE: bindings.text(instance.siteNotice),
-        SITE_OPERATOR: bindings.text(instance.siteOperator),
+        SITE: bindings.text(instance.site),
         // Bearer token for the home portal agent that feedback is reported
         // through (endpoint and home are fixed in `main/server/config.ts`). A
         // declared secret is required: a deploy fails until it is set on the

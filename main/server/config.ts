@@ -1,6 +1,7 @@
 import { readEnv } from "#env";
 
 import { buildOriginAllowlist } from "./lib/origin-allowlist.ts";
+import { resolveSiteId, SITES } from "./sites/mod.ts";
 
 const rpID = readEnv("RP_ID") ?? "localhost";
 const rpName = readEnv("RP_NAME") ?? "Local Development";
@@ -19,20 +20,12 @@ const authorizeWhitelist = (readEnv("AUTHORIZE_WHITELIST") ?? "")
 const originAllowlist = buildOriginAllowlist(authorizeWhitelist);
 
 /**
- * The instance's branding. The same code runs as several IdPs (id.kbn.one,
- * id.urako.jp), each a Worker of its own with its own env, so what differs
- * between them on screen is configuration rather than a branch on the host.
- * `SITE_NAME` is the product name in titles and headings, `SITE_SHORT_NAME`
- * the short form (PWA, notification titles). The rest is the landing page
- * only, each optional: `SITE_TAGLINE` a line under the heading,
- * `SITE_NOTICE` a notice above the sign-in card, and `SITE_OPERATOR` who runs
- * the instance, at the foot of the page.
+ * Which instance this is (`SITE`: `kbn`, `urako`). Its names come from
+ * `sites/mod.ts`, and its landing page from `sites/<site>/landing.tsx`.
  */
-const siteName = readEnv("SITE_NAME")?.trim() || "kbn.one ID";
-const siteShortName = readEnv("SITE_SHORT_NAME")?.trim() || "kbn.one";
-const siteTagline = readEnv("SITE_TAGLINE")?.trim() || "";
-const siteNotice = readEnv("SITE_NOTICE")?.trim() || "";
-const siteOperator = readEnv("SITE_OPERATOR")?.trim() || "";
+const siteId = resolveSiteId(readEnv("SITE"));
+const siteName = SITES[siteId].name;
+const siteShortName = SITES[siteId].shortName;
 
 const pushContact = readEnv("PUSH_CONTACT")?.trim() ||
   "mailto:o@kbn.one";
@@ -74,9 +67,7 @@ export {
   pushContact,
   rpID,
   rpName,
+  siteId,
   siteName,
-  siteNotice,
-  siteOperator,
   siteShortName,
-  siteTagline,
 };
