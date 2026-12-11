@@ -29,6 +29,8 @@ import { startGoogleSignIn } from "./lib/google-signin.ts";
 type AlertKind = "info" | "success" | "warning" | "error";
 
 export interface AuthorizeProps {
+  /** The instance\'s product name, for the heading. */
+  siteName?: string;
   /** Offer Google sign-in (only when the server has it configured). */
   googleEnabled?: boolean;
   dpopJkt: string;
@@ -46,6 +48,7 @@ export const Authorize = clientEntry(
   function Authorize(handle: Handle<AuthorizeProps>) {
     const { dpopJkt, redirectUri, rpOrigin } = handle.props;
     const googleEnabled = handle.props.googleEnabled === true;
+    const siteName = handle.props.siteName ?? "ID";
 
     let status: { message: string; kind: AlertKind } = {
       message: "セッションを確認しています…",
@@ -214,7 +217,7 @@ export const Authorize = clientEntry(
     return () => (
       <main class="mx-auto w-full max-w-md p-6 space-y-6">
         <header class="text-center">
-          <h1 class="text-2xl font-bold">kbn.one ID</h1>
+          <h1 class="text-2xl font-bold">{siteName}</h1>
         </header>
 
         <div class="card card-border bg-base-100">

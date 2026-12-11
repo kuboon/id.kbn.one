@@ -17,7 +17,7 @@
 import type { RequestContext } from "@remix-run/fetch-router";
 
 import type { AuthContext, UserApiContext } from "../middlewares.ts";
-import { googleOAuth, idpOrigin } from "../config.ts";
+import { googleOAuth, idpOrigin, siteName } from "../config.ts";
 import {
   buildAuthorizationUrl,
   exchangeCode,
@@ -54,7 +54,9 @@ const errorPage = (
 ): Response =>
   setNoStore(
     new Response(
-      `<!doctype html><meta charset="utf-8"><title>kbn.one ID</title>` +
+      `<!doctype html><meta charset="utf-8"><title>${
+        escapeHtml(siteName)
+      }</title>` +
         `<p>Google での${what}に失敗しました: ${
           message.replace(/[<>&]/g, "")
         }</p><p><a href="${back}">戻る</a></p>`,
@@ -74,9 +76,11 @@ const transferPage = (token: string, back: string): Response =>
     new Response(
       `<!doctype html><meta charset="utf-8">` +
         `<meta name="viewport" content="width=device-width, initial-scale=1">` +
-        `<title>kbn.one ID</title>` +
+        `<title>${escapeHtml(siteName)}</title>` +
         `<h1>Google アカウントを移しますか？</h1>` +
-        `<p>この Google アカウントは、別の kbn.one ID アカウントで使われています。` +
+        `<p>この Google アカウントは、別の ${
+          escapeHtml(siteName)
+        } アカウントで使われています。` +
         `そのアカウントにはパスキーがないため、連携をこのアカウントに移すと、` +
         `そのアカウントには二度とサインインできなくなります。</p>` +
         `<form method="post" action="/google/transfer">` +

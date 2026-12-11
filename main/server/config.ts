@@ -1,6 +1,7 @@
 import { readEnv } from "#env";
 
 import { buildOriginAllowlist } from "./lib/origin-allowlist.ts";
+import { resolveSiteId, SITES } from "./sites/mod.ts";
 
 const rpID = readEnv("RP_ID") ?? "localhost";
 const rpName = readEnv("RP_NAME") ?? "Local Development";
@@ -17,6 +18,14 @@ const authorizeWhitelist = (readEnv("AUTHORIZE_WHITELIST") ?? "")
  * and `/rp/notifications`.
  */
 const originAllowlist = buildOriginAllowlist(authorizeWhitelist);
+
+/**
+ * Which instance this is (`SITE`: `kbn`, `urako`). Its names come from
+ * `sites/mod.ts`, and its landing page from `sites/<site>/landing.tsx`.
+ */
+const siteId = resolveSiteId(readEnv("SITE"));
+const siteName = SITES[siteId].name;
+const siteShortName = SITES[siteId].shortName;
 
 const pushContact = readEnv("PUSH_CONTACT")?.trim() ||
   "mailto:o@kbn.one";
@@ -58,4 +67,7 @@ export {
   pushContact,
   rpID,
   rpName,
+  siteId,
+  siteName,
+  siteShortName,
 };
