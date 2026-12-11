@@ -63,6 +63,8 @@
         "SITE_NAME",
         "SITE_SHORT_NAME",
         "SITE_TAGLINE",
+        "SITE_NOTICE",
+        "SITE_OPERATOR",
         "HOME_PORTAL_MCP_TOKEN",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",

@@ -43,6 +43,8 @@ const instances = {
     siteName: "kbn.one ID",
     siteShortName: "kbn.one",
     siteTagline: "",
+    siteNotice: "",
+    siteOperator: "",
     // Feedback is reported to the owner's home portal (see below).
     homePortal: true,
   },
@@ -60,7 +62,9 @@ const instances = {
     pushContact: "mailto:o@kbn.one",
     siteName: "urako.jp ID",
     siteShortName: "urako.jp",
-    siteTagline: "",
+    siteTagline: "埼玉県立浦和高等学校同窓会",
+    siteNotice: "現在試験運用中です",
+    siteOperator: "同窓会ホームページ委員会 大久保",
     // No home portal: feedback stays in this instance's D1.
     homePortal: false,
   },
@@ -133,6 +137,8 @@ export default defineConfig((ctx) => {
         SITE_NAME: bindings.text(instance.siteName),
         SITE_SHORT_NAME: bindings.text(instance.siteShortName),
         SITE_TAGLINE: bindings.text(instance.siteTagline),
+        SITE_NOTICE: bindings.text(instance.siteNotice),
+        SITE_OPERATOR: bindings.text(instance.siteOperator),
         // Bearer token for the home portal agent that feedback is reported
         // through (endpoint and home are fixed in `main/server/config.ts`). A
         // declared secret is required: a deploy fails until it is set on the

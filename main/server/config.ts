@@ -23,12 +23,16 @@ const originAllowlist = buildOriginAllowlist(authorizeWhitelist);
  * id.urako.jp), each a Worker of its own with its own env, so what differs
  * between them on screen is configuration rather than a branch on the host.
  * `SITE_NAME` is the product name in titles and headings, `SITE_SHORT_NAME`
- * the short form (PWA, notification titles), and `SITE_TAGLINE` an optional
- * line under the heading on the landing page.
+ * the short form (PWA, notification titles). The rest is the landing page
+ * only, each optional: `SITE_TAGLINE` a line under the heading,
+ * `SITE_NOTICE` a notice above the sign-in card, and `SITE_OPERATOR` who runs
+ * the instance, at the foot of the page.
  */
 const siteName = readEnv("SITE_NAME")?.trim() || "kbn.one ID";
 const siteShortName = readEnv("SITE_SHORT_NAME")?.trim() || "kbn.one";
 const siteTagline = readEnv("SITE_TAGLINE")?.trim() || "";
+const siteNotice = readEnv("SITE_NOTICE")?.trim() || "";
+const siteOperator = readEnv("SITE_OPERATOR")?.trim() || "";
 
 const pushContact = readEnv("PUSH_CONTACT")?.trim() ||
   "mailto:o@kbn.one";
@@ -71,6 +75,8 @@ export {
   rpID,
   rpName,
   siteName,
+  siteNotice,
+  siteOperator,
   siteShortName,
   siteTagline,
 };

@@ -34,6 +34,10 @@ export interface IndexProps {
   siteName?: string;
   /** An optional line under the heading (empty: none). */
   siteTagline?: string;
+  /** An optional notice above the sign-in card (empty: none). */
+  siteNotice?: string;
+  /** Who runs this instance, at the foot of the page (empty: none). */
+  siteOperator?: string;
   [key: string]: SerializableValue;
 }
 
@@ -47,6 +51,8 @@ export const Index = clientEntry(
     const googleEnabled = handle.props.googleEnabled === true;
     const siteName = handle.props.siteName ?? "ID";
     const siteTagline = handle.props.siteTagline ?? "";
+    const siteNotice = handle.props.siteNotice ?? "";
+    const siteOperator = handle.props.siteOperator ?? "";
     let status: { message: string; kind: AlertKind } = {
       message: "パスキーに対応しているか確認しています…",
       kind: "info",
@@ -243,6 +249,12 @@ export const Index = clientEntry(
           </p>}
         </header>
 
+        {siteNotice && (
+          <div role="status" class="alert alert-warning alert-soft">
+            <span>{siteNotice}</span>
+          </div>
+        )}
+
         <div class="card card-border bg-base-100 shadow-sm">
           <div class="card-body gap-4">
             <div class="flex flex-col gap-3">
@@ -339,6 +351,12 @@ export const Index = clientEntry(
             )}
           </div>
         </div>
+
+        {siteOperator && (
+          <footer class="text-center text-sm text-base-content/60">
+            {siteOperator}
+          </footer>
+        )}
       </main>
     );
   },

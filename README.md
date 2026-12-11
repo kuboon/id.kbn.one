@@ -194,6 +194,9 @@ D1 には TTL が無いので、期限切れの行は cron (`scheduled`) で掃�
 - `SITE_SHORT_NAME` — 短い名前。PWA の short_name と通知のタイトル（既定
   `kbn.one`）
 - `SITE_TAGLINE` — ランディングページの見出しの下に出す一行（既定: なし）
+- `SITE_NOTICE` — ランディングページのサインイン欄の上に出すお知らせ（既定:
+  なし）
+- `SITE_OPERATOR` — ランディングページの末尾に出す運営者（既定: なし）
 - `HOME_PORTAL_MCP_TOKEN` —
   フィードバックの報告先（ホームポータルのエージェント）の Bearer
   トークン。secret。無ければ D1 に保存するだけ
