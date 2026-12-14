@@ -50,7 +50,7 @@ const instances = {
     homePortal: true,
   },
   urako: {
-    name: "id-urako-jp",
+    name: "id-urako",
     site: "urako",
     domain: "id.urako.jp",
     // `urako.jp` stays at another DNS provider, so this is not a Custom
@@ -64,7 +64,7 @@ const instances = {
     // By name: `cf deploy` provisions the database on the first deploy, and
     // the app creates its table on first use (`lazyD1`). Once it exists the
     // id can be pinned here like id.kbn.one's.
-    db: { name: "id-urako-jp" },
+    db: { name: "id-urako" },
     // Fixed from the first passkey on; see the note on kbn's `rpId`.
     rpId: "urako.jp",
     rpName: "urako.jp",
