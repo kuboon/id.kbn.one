@@ -120,12 +120,32 @@ Workers Builds では同じリポジトリをそれぞれの Worker に接続し
 
 新しいインスタンスを足すとき:
 
-1. ゾーン（例 `urako.jp`）が同じ Cloudflare アカウントにあること
+1. ドメインをどう載せるか決める
+   - ゾーンが同じ Cloudflare アカウントにある（ネームサーバーが Cloudflare）:
+     `saasZone` は無しで、Custom Domain としてデプロイ時に DNS ごと付く
+   - ゾーンが外部 DNS のまま（`urako.jp`）: `saasZone: "kbn.one"`。`kbn.one` の
+     Cloudflare for SaaS のカスタムホスト名として受け、そこへのルートで Worker
+     に届ける。下の「外部 DNS のドメイン」の設定が要る
 2. `main/server/sites/` にサイトを追加（`mod.ts` の `SITES` と
    `<site>/landing.tsx`、 `controllers/home.tsx` の表）し、`instances`
    に追加。D1 は `{ name }` で書けば初回の `cf deploy` が作り、
    テーブルはアプリが初回アクセスで作る（`lazyD1`）
 3. `rpId` は最初のパスキー登録以降は変えない（下の「`RP_ID` は変更しない」）
+
+### 外部 DNS のドメイン（id.urako.jp）
+
+`urako.jp` は他社の DNS にあるので、`kbn.one` ゾーンの Cloudflare for SaaS
+（カスタムホスト名、100 件まで無料）で受ける。一度だけの設定:
+
+1. `kbn.one` で SSL/TLS → Custom Hostnames を有効にし、フォールバックオリジン
+   を設定する。オリジン用にプロキシ済みのレコードを作る（例 `saas.kbn.one` の
+   `AAAA 100::`。中身は使われず、Worker のルートが先に答える）
+2. カスタムホスト名 `id.urako.jp` を追加する。証明書の検証方法は TXT か HTTP
+3. `urako.jp` の DNS に次を足す:
+   - `id.urako.jp CNAME saas.kbn.one`
+   - 2 で表示された検証用レコード（TXT の場合）
+4. `npx cf deploy --mode urako` がルート `id.urako.jp/*`（ゾーン `kbn.one`）を
+   付ける
 
 ### ビルドの仕組み
 

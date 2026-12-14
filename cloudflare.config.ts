@@ -25,6 +25,9 @@ const instances = {
     // The site in `main/server/sites/`: names and landing page.
     site: "kbn",
     domain: "id.kbn.one",
+    // A Custom Domain: the zone `kbn.one` is on this account, so the DNS
+    // record and certificate come with the deploy.
+    saasZone: undefined,
     // By id alone (the database is named `id-kbn-one`). The dashboard holds
     // the binding without a name, and `cf deploy` runs strict: while the
     // Worker was last changed in the dashboard, any difference from it,
@@ -50,6 +53,14 @@ const instances = {
     name: "id-urako-jp",
     site: "urako",
     domain: "id.urako.jp",
+    // `urako.jp` stays at another DNS provider, so this is not a Custom
+    // Domain but a Cloudflare for SaaS custom hostname on the `kbn.one`
+    // zone, reached by a route there. Outside this file:
+    //   - kbn.one: SaaS enabled, a fallback origin (a proxied record, e.g.
+    //     `saas.kbn.one`), and `id.urako.jp` added as a custom hostname
+    //   - urako.jp: `id.urako.jp CNAME saas.kbn.one`, plus the validation
+    //     record Cloudflare shows for the hostname
+    saasZone: "kbn.one",
     // By name: `cf deploy` provisions the database on the first deploy, and
     // the app creates its table on first use (`lazyD1`). Once it exists the
     // id can be pinned here like id.kbn.one's.
@@ -85,10 +96,10 @@ export default defineConfig((ctx) => {
       // purpose, for the alias in `wrangler.config.ts` to supply.
       entrypoint: "main/worker/worker.js",
 
-      // The IdP's only origin. Applied on deploy, so the DNS record comes with
-      // it — nothing to set up in the dashboard. The zone (`kbn.one`,
-      // `urako.jp`) has to be on this same account for that.
-      domains: [instance.domain],
+      // The IdP's only origin. A Custom Domain where the zone is on this
+      // account (applied on deploy, DNS included); otherwise a route on the
+      // SaaS zone, below.
+      domains: instance.saasZone ? [] : [instance.domain],
 
       // An identity provider answering on a second hostname is not useful here
       // and is worth avoiding: `IDP_ORIGIN` — the `iss` of every token it signs
@@ -119,6 +130,16 @@ export default defineConfig((ctx) => {
         triggers.scheduled({
           schedule: "23 4 * * *",
         }),
+        // The custom hostname's route (see `saasZone`). Production only too:
+        // a Preview cannot carry routes either.
+        ...(instance.saasZone
+          ? [
+            triggers.fetch({
+              pattern: `${instance.domain}/*`,
+              zone: instance.saasZone,
+            }),
+          ]
+          : []),
       ],
 
       env: {
