@@ -101,10 +101,10 @@ Worker・ドメイン・D1・
 環境変数が別で、コードとビルド済み資産は共有。`cloudflare.config.ts` は 1 つで、
 `instances` の表から `--mode` で選ぶ:
 
-| インスタンス  | Worker        | Deploy command               |
-| ------------- | ------------- | ---------------------------- |
-| `id.kbn.one`  | `id-kbn-one`  | `npx cf deploy`              |
-| `id.urako.jp` | `id-urako-jp` | `npx cf deploy --mode urako` |
+| インスタンス  | Worker       | Deploy command               |
+| ------------- | ------------ | ---------------------------- |
+| `id.kbn.one`  | `id-kbn-one` | `npx cf deploy`              |
+| `id.urako.jp` | `id-urako`   | `npx cf deploy --mode urako` |
 
 Workers Builds では同じリポジトリをそれぞれの Worker に接続し、Build command は
 共通（`sh scripts/cf-build.sh`）、Deploy command だけ上の表のとおりにする。
