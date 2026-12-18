@@ -75,7 +75,7 @@ const transferPage = (token: string, back: string): Response =>
   setNoStore(
     new Response(
       `<!doctype html><meta charset="utf-8">` +
-        `<meta name="viewport" content="width=device-width, initial-scale=1">` +
+        `<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">` +
         `<title>${escapeHtml(siteName)}</title>` +
         `<h1>Google アカウントを移しますか？</h1>` +
         `<p>この Google アカウントは、別の ${

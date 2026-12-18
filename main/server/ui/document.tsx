@@ -34,7 +34,10 @@ export function Document(handle: Handle<DocumentProps>) {
     <html lang="ja">
       <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+        />
         <meta name="theme-color" content="#1d4ed8" />
         <title>{siteName}</title>
         <link rel="icon" href="data:image/png;base64,iVBORw0KGgo=" />
