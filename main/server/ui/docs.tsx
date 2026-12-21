@@ -8,6 +8,7 @@
  */
 
 import { css, type Handle, type RemixNode } from "@remix-run/component";
+import * as tw from "../../client/ui/tw.ts";
 import * as ui from "../../client/ui/styles.ts";
 
 type DocsProps = {
@@ -18,12 +19,11 @@ const h2 = (id: string, title: string) => (
   <h2
     id={id}
     mix={[css({
-      marginTop: "calc(var(--spacing) * 12)",
-      marginBottom: "calc(var(--spacing) * 4)",
-      scrollMarginTop: "calc(var(--spacing) * 4)",
-      fontSize: "var(--text-2xl)",
-      lineHeight: "var(--text-2xl--line-height)",
-      fontWeight: "var(--font-weight-bold)",
+      marginTop: tw.spacing(12),
+      marginBottom: tw.spacing(4),
+      scrollMarginTop: tw.spacing(4),
+      ...tw.text("2xl"),
+      fontWeight: tw.fontWeight.bold,
     })]}
   >
     <a
@@ -44,11 +44,10 @@ const h2 = (id: string, title: string) => (
 const h3 = (title: string) => (
   <h3
     mix={[css({
-      marginTop: "calc(var(--spacing) * 8)",
-      marginBottom: "calc(var(--spacing) * 3)",
-      fontSize: "var(--text-lg)",
-      lineHeight: "var(--text-lg--line-height)",
-      fontWeight: "var(--font-weight-semibold)",
+      marginTop: tw.spacing(8),
+      marginBottom: tw.spacing(3),
+      ...tw.text("lg"),
+      fontWeight: tw.fontWeight.semibold,
     })]}
   >
     {title}
@@ -58,8 +57,8 @@ const h3 = (title: string) => (
 const p = (...children: RemixNode[]) => (
   <p
     mix={[css({
-      marginBlock: "calc(var(--spacing) * 3)",
-      lineHeight: "var(--leading-relaxed)",
+      marginBlock: tw.spacing(3),
+      lineHeight: tw.leading.relaxed,
     })]}
   >
     {children}
@@ -69,14 +68,14 @@ const p = (...children: RemixNode[]) => (
 const ul = (...items: RemixNode[]) => (
   <ul
     mix={[css({
-      marginBlock: "calc(var(--spacing) * 3)",
+      marginBlock: tw.spacing(3),
       listStyleType: "disc",
       ":where(& > :not(:last-child))": {
         marginBlockStart: "0",
-        marginBlockEnd: "calc(var(--spacing) * 1)",
+        marginBlockEnd: tw.spacing(1),
       },
-      paddingLeft: "calc(var(--spacing) * 6)",
-      lineHeight: "var(--leading-relaxed)",
+      paddingLeft: tw.spacing(6),
+      lineHeight: tw.leading.relaxed,
     })]}
   >
     {items.map((item, i) => <li key={i}>{item}</li>)}
@@ -86,14 +85,14 @@ const ul = (...items: RemixNode[]) => (
 const ol = (...items: RemixNode[]) => (
   <ol
     mix={[css({
-      marginBlock: "calc(var(--spacing) * 3)",
+      marginBlock: tw.spacing(3),
       listStyleType: "decimal",
       ":where(& > :not(:last-child))": {
         marginBlockStart: "0",
-        marginBlockEnd: "calc(var(--spacing) * 1)",
+        marginBlockEnd: tw.spacing(1),
       },
-      paddingLeft: "calc(var(--spacing) * 6)",
-      lineHeight: "var(--leading-relaxed)",
+      paddingLeft: tw.spacing(6),
+      lineHeight: tw.leading.relaxed,
     })]}
   >
     {items.map((item, i) => <li key={i}>{item}</li>)}
@@ -103,13 +102,12 @@ const ol = (...items: RemixNode[]) => (
 const code = (source: string) => (
   <pre
     mix={[css({
-      marginBlock: "calc(var(--spacing) * 4)",
+      marginBlock: tw.spacing(4),
       overflowX: "auto",
-      borderRadius: "var(--radius-box)",
-      backgroundColor: "var(--color-base-200)",
-      padding: "calc(var(--spacing) * 4)",
-      fontSize: "var(--text-sm)",
-      lineHeight: "var(--text-sm--line-height)",
+      borderRadius: tw.radius.box,
+      backgroundColor: tw.color("base-200"),
+      padding: tw.spacing(4),
+      ...tw.text("sm"),
     })]}
   ><code>{source.trim()}</code></pre>
 );
@@ -136,26 +134,25 @@ export function Docs(handle: Handle<DocsProps>) {
         mix={[css({
           marginInline: "auto",
           width: "100%",
-          maxWidth: "var(--container-3xl)",
-          paddingInline: "calc(var(--spacing) * 4)",
-          paddingBlock: "calc(var(--spacing) * 8)",
-          "@media (width >= 40rem)": {
-            paddingInline: "calc(var(--spacing) * 8)",
+          maxWidth: tw.container["3xl"],
+          paddingInline: tw.spacing(4),
+          paddingBlock: tw.spacing(8),
+          [tw.sm]: {
+            paddingInline: tw.spacing(8),
           },
         })]}
       >
         <h1
           mix={[css({
-            fontSize: "var(--text-3xl)",
-            lineHeight: "var(--text-3xl--line-height)",
-            fontWeight: "var(--font-weight-bold)",
+            ...tw.text("3xl"),
+            fontWeight: tw.fontWeight.bold,
           })]}
         >
           RP 開発者向けドキュメント
         </h1>
         <p
           mix={[css({
-            marginTop: "calc(var(--spacing) * 2)",
+            marginTop: tw.spacing(2),
             opacity: "0.7",
           })]}
         >
@@ -165,10 +162,10 @@ export function Docs(handle: Handle<DocsProps>) {
 
         <nav
           mix={[css({
-            marginBlock: "calc(var(--spacing) * 6)",
-            borderRadius: "var(--radius-box)",
-            backgroundColor: "var(--color-base-200)",
-            padding: "calc(var(--spacing) * 4)",
+            marginBlock: tw.spacing(6),
+            borderRadius: tw.radius.box,
+            backgroundColor: tw.color("base-200"),
+            padding: tw.spacing(4),
           })]}
           aria-label="目次"
         >
@@ -176,7 +173,7 @@ export function Docs(handle: Handle<DocsProps>) {
             mix={[css({
               ":where(& > :not(:last-child))": {
                 marginBlockStart: "0",
-                marginBlockEnd: "calc(var(--spacing) * 1)",
+                marginBlockEnd: tw.spacing(1),
               },
             })]}
           >

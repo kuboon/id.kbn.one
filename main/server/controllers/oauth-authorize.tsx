@@ -10,6 +10,7 @@
  */
 
 import { css } from "@remix-run/component";
+import * as tw from "../../client/ui/tw.ts";
 import type { RequestContext } from "@remix-run/fetch-router";
 import { type } from "arktype";
 
@@ -50,8 +51,8 @@ const renderErrorArgs = (
       mix={[css({
         marginInline: "auto",
         width: "100%",
-        maxWidth: "var(--container-md)",
-        padding: "calc(var(--spacing) * 6)",
+        maxWidth: tw.container.md,
+        padding: tw.spacing(6),
       })]}
     >
       <div role="alert" mix={[ui.alert({ kind: "error", soft: true })]}>

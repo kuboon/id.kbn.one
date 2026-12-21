@@ -16,6 +16,7 @@ import {
   on,
   type SerializableValue,
 } from "@remix-run/component";
+import * as tw from "./ui/tw.ts";
 import { createClient } from "@kuboon/passkeys";
 import { init as initDpop } from "@kuboon/dpop";
 
@@ -239,11 +240,11 @@ export const OAuthAuthorize = clientEntry(
         mix={[css({
           marginInline: "auto",
           width: "100%",
-          maxWidth: "var(--container-md)",
-          padding: "calc(var(--spacing) * 6)",
+          maxWidth: tw.container.md,
+          padding: tw.spacing(6),
           ":where(& > :not(:last-child))": {
             marginBlockStart: "0",
-            marginBlockEnd: "calc(var(--spacing) * 6)",
+            marginBlockEnd: tw.spacing(6),
           },
         })]}
       >
@@ -254,9 +255,8 @@ export const OAuthAuthorize = clientEntry(
         >
           <h1
             mix={[css({
-              fontSize: "var(--text-2xl)",
-              lineHeight: "var(--text-2xl--line-height)",
-              fontWeight: "var(--font-weight-bold)",
+              ...tw.text("2xl"),
+              fontWeight: tw.fontWeight.bold,
             })]}
           >
             {siteName}
@@ -266,7 +266,7 @@ export const OAuthAuthorize = clientEntry(
         <div
           mix={[
             css({
-              backgroundColor: "var(--color-base-100)",
+              backgroundColor: tw.color("base-100"),
             }),
             ui.card({ border: true }),
           ]}
@@ -274,20 +274,19 @@ export const OAuthAuthorize = clientEntry(
           <div
             mix={[
               css({
-                gap: "calc(var(--spacing) * 3)",
+                gap: tw.spacing(3),
               }),
               ui.cardBody,
             ]}
           >
             <p
               mix={[css({
-                fontSize: "var(--text-sm)",
-                lineHeight: "var(--text-sm--line-height)",
+                ...tw.text("sm"),
               })]}
             >
               <span
                 mix={[css({
-                  fontWeight: "var(--font-weight-semibold)",
+                  fontWeight: tw.fontWeight.semibold,
                 })]}
               >
                 {clientName}
@@ -296,12 +295,10 @@ export const OAuthAuthorize = clientEntry(
             </p>
             <ul
               mix={[css({
-                fontSize: "var(--text-sm)",
-                lineHeight: "var(--text-sm--line-height)",
-                color:
-                  "color-mix(in oklab, var(--color-base-content) 70%, transparent)",
+                ...tw.text("sm"),
+                color: tw.color("base-content", 70),
                 listStyleType: "disc",
-                paddingLeft: "calc(var(--spacing) * 5)",
+                paddingLeft: tw.spacing(5),
               })]}
             >
               <li>リソース: {resource}</li>
@@ -335,7 +332,7 @@ export const OAuthAuthorize = clientEntry(
                 mix={[css({
                   display: "flex",
                   flexDirection: "column",
-                  gap: "calc(var(--spacing) * 2)",
+                  gap: tw.spacing(2),
                 })]}
               >
                 <button
@@ -381,7 +378,7 @@ export const OAuthAuthorize = clientEntry(
                       mix={[css({
                         display: "flex",
                         flexDirection: "column",
-                        gap: "calc(var(--spacing) * 2)",
+                        gap: tw.spacing(2),
                       })]}
                     >
                       <input
@@ -400,7 +397,7 @@ export const OAuthAuthorize = clientEntry(
                       <div
                         mix={[css({
                           display: "flex",
-                          gap: "calc(var(--spacing) * 2)",
+                          gap: tw.spacing(2),
                         })]}
                       >
                         <button
@@ -447,7 +444,7 @@ export const OAuthAuthorize = clientEntry(
               <div
                 mix={[css({
                   display: "flex",
-                  gap: "calc(var(--spacing) * 2)",
+                  gap: tw.spacing(2),
                 })]}
               >
                 <button

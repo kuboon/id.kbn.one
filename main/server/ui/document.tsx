@@ -9,6 +9,7 @@
  */
 
 import { css, Frame, type Handle } from "@remix-run/component";
+import * as tw from "../../client/ui/tw.ts";
 import { siteName } from "../config.ts";
 import { routes } from "../routes.ts";
 import * as ui from "../../client/ui/styles.ts";
@@ -48,15 +49,15 @@ export function Document(handle: Handle<DocumentProps>) {
       <body
         mix={[css({
           minHeight: "100vh",
-          backgroundColor: "var(--color-base-100)",
-          color: "var(--color-base-content)",
+          backgroundColor: tw.color("base-100"),
+          color: tw.color("base-content"),
         })]}
       >
         <header
           mix={[
             css({
-              backgroundColor: "var(--color-base-200)",
-              boxShadow: "var(--shadow-sm)",
+              backgroundColor: tw.color("base-200"),
+              boxShadow: tw.shadow.sm,
             }),
             ui.navbar,
           ]}
@@ -65,8 +66,7 @@ export function Document(handle: Handle<DocumentProps>) {
             <a
               mix={[
                 css({
-                  fontSize: "var(--text-xl)",
-                  lineHeight: "var(--text-xl--line-height)",
+                  ...tw.text("xl"),
                 }),
                 ui.btn({ variant: "ghost" }),
               ]}
@@ -79,7 +79,7 @@ export function Document(handle: Handle<DocumentProps>) {
           <nav
             mix={[
               css({
-                gap: "calc(var(--spacing) * 2)",
+                gap: tw.spacing(2),
               }),
               ui.navbarEnd,
             ]}
@@ -116,12 +116,12 @@ export function Document(handle: Handle<DocumentProps>) {
                 tabindex={-1}
                 mix={[
                   css({
-                    backgroundColor: "var(--color-base-300)",
-                    borderRadius: "var(--radius-box)",
+                    backgroundColor: tw.color("base-300"),
+                    borderRadius: tw.radius.box,
                     zIndex: "10",
-                    width: "calc(var(--spacing) * 52)",
-                    padding: "calc(var(--spacing) * 2)",
-                    boxShadow: "var(--shadow-2xl)",
+                    width: tw.spacing(52),
+                    padding: tw.spacing(2),
+                    boxShadow: tw.shadow["2xl"],
                   }),
                   ui.dropdownContentEnd,
                 ]}
@@ -156,8 +156,8 @@ export function Document(handle: Handle<DocumentProps>) {
               mix={[css({
                 marginInline: "auto",
                 width: "100%",
-                maxWidth: "var(--container-3xl)",
-                padding: "calc(var(--spacing) * 8)",
+                maxWidth: tw.container["3xl"],
+                padding: tw.spacing(8),
               })]}
             >
               <p>Loading…</p>

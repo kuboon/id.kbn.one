@@ -24,6 +24,7 @@ import {
   ref,
   type SerializableValue,
 } from "@remix-run/component";
+import * as tw from "./ui/tw.ts";
 import { createClient } from "@kuboon/passkeys";
 import { init as initDpop } from "@kuboon/dpop";
 import { createConfirmDialog } from "./lib/confirm-dialog.tsx";
@@ -542,11 +543,11 @@ export const Me = clientEntry(
           mix={[css({
             marginInline: "auto",
             width: "100%",
-            maxWidth: "var(--container-3xl)",
-            padding: "calc(var(--spacing) * 6)",
+            maxWidth: tw.container["3xl"],
+            padding: tw.spacing(6),
             ":where(& > :not(:last-child))": {
               marginBlockStart: "0",
-              marginBlockEnd: "calc(var(--spacing) * 10)",
+              marginBlockEnd: tw.spacing(10),
             },
           })]}
         >
@@ -555,14 +556,13 @@ export const Me = clientEntry(
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: "calc(var(--spacing) * 3)",
+              gap: tw.spacing(3),
             })]}
           >
             <h1
               mix={[css({
-                fontSize: "var(--text-2xl)",
-                lineHeight: "var(--text-2xl--line-height)",
-                fontWeight: "var(--font-weight-bold)",
+                ...tw.text("2xl"),
+                fontWeight: tw.fontWeight.bold,
               })]}
             >
               アカウント
@@ -604,7 +604,7 @@ export const Me = clientEntry(
               mix={[css({
                 display: "flex",
                 justifyContent: "center",
-                paddingBlock: "calc(var(--spacing) * 12)",
+                paddingBlock: tw.spacing(12),
               })]}
             >
               <span
@@ -626,14 +626,14 @@ export const Me = clientEntry(
               mix={[css({
                 ":where(& > :not(:last-child))": {
                   marginBlockStart: "0",
-                  marginBlockEnd: "calc(var(--spacing) * 10)",
+                  marginBlockEnd: tw.spacing(10),
                 },
               })]}
             >
               <div
                 mix={[
                   css({
-                    backgroundColor: "var(--color-base-100)",
+                    backgroundColor: tw.color("base-100"),
                   }),
                   ui.card(),
                 ]}
@@ -652,7 +652,7 @@ export const Me = clientEntry(
                     mix={[
                       css({
                         width: "100%",
-                        maxWidth: "var(--container-sm)",
+                        maxWidth: tw.container.sm,
                       }),
                       ui.fieldset,
                     ]}
@@ -666,7 +666,7 @@ export const Me = clientEntry(
                       mix={[
                         css({
                           width: "100%",
-                          fontFamily: "var(--font-mono)",
+                          fontFamily: tw.font.mono,
                         }),
                         ui.input,
                       ]}
@@ -676,7 +676,7 @@ export const Me = clientEntry(
                     mix={[
                       css({
                         width: "100%",
-                        maxWidth: "var(--container-sm)",
+                        maxWidth: tw.container.sm,
                       }),
                       ui.fieldset,
                     ]}
@@ -735,7 +735,7 @@ export const Me = clientEntry(
               <div
                 mix={[
                   css({
-                    backgroundColor: "var(--color-base-100)",
+                    backgroundColor: tw.color("base-100"),
                   }),
                   ui.card(),
                 ]}
@@ -746,17 +746,15 @@ export const Me = clientEntry(
                       display: "flex",
                       alignItems: "flex-start",
                       justifyContent: "space-between",
-                      gap: "calc(var(--spacing) * 3)",
+                      gap: tw.spacing(3),
                     })]}
                   >
                     <div>
                       <h2 mix={[ui.cardTitle]}>パスキー</h2>
                       <p
                         mix={[css({
-                          fontSize: "var(--text-sm)",
-                          lineHeight: "var(--text-sm--line-height)",
-                          color:
-                            "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                          ...tw.text("sm"),
+                          color: tw.color("base-content", 60),
                         })]}
                       >
                         新しいデバイスを登録したり、不要な鍵を削除できます。
@@ -765,18 +763,17 @@ export const Me = clientEntry(
                   </header>
                   <ul
                     mix={[css({
-                      marginTop: "calc(var(--spacing) * 3)",
+                      marginTop: tw.spacing(3),
                       ":where(& > :not(:last-child))": {
                         marginBlockStart: "0",
-                        marginBlockEnd: "calc(var(--spacing) * 3)",
+                        marginBlockEnd: tw.spacing(3),
                       },
                     })]}
                   >
                     {account.credentials.length === 0 && (
                       <li
                         mix={[css({
-                          color:
-                            "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                          color: tw.color("base-content", 60),
                           fontStyle: "italic",
                         })]}
                       >
@@ -786,16 +783,15 @@ export const Me = clientEntry(
                     {account.credentials.map((c) => (
                       <li
                         mix={[css({
-                          borderRadius: "var(--radius-box)",
+                          borderRadius: tw.radius.box,
                           borderStyle: "solid",
                           borderWidth: "1px",
-                          borderColor: "var(--color-base-300)",
-                          backgroundColor:
-                            "color-mix(in oklab, var(--color-base-200) 40%, transparent)",
-                          padding: "calc(var(--spacing) * 4)",
+                          borderColor: tw.color("base-300"),
+                          backgroundColor: tw.color("base-200", 40),
+                          padding: tw.spacing(4),
                           ":where(& > :not(:last-child))": {
                             marginBlockStart: "0",
-                            marginBlockEnd: "calc(var(--spacing) * 2)",
+                            marginBlockEnd: tw.spacing(2),
                           },
                         })]}
                       >
@@ -803,13 +799,12 @@ export const Me = clientEntry(
                           mix={[css({
                             display: "flex",
                             alignItems: "baseline",
-                            gap: "calc(var(--spacing) * 3)",
+                            gap: tw.spacing(3),
                           })]}
                         >
                           <strong
                             mix={[css({
-                              fontSize: "var(--text-base)",
-                              lineHeight: "var(--text-base--line-height)",
+                              ...tw.text("base"),
                             })]}
                           >
                             {c.nickname?.trim() || "名前のないデバイス"}
@@ -818,10 +813,9 @@ export const Me = clientEntry(
                         <dl
                           mix={[css({
                             display: "grid",
-                            gap: "calc(var(--spacing) * 2)",
-                            fontSize: "var(--text-sm)",
-                            lineHeight: "var(--text-sm--line-height)",
-                            "@media (width >= 40rem)": {
+                            gap: tw.spacing(2),
+                            ...tw.text("sm"),
+                            [tw.sm]: {
                               gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
                             },
                           })]}
@@ -829,20 +823,19 @@ export const Me = clientEntry(
                           <div
                             mix={[css({
                               display: "flex",
-                              gap: "calc(var(--spacing) * 2)",
+                              gap: tw.spacing(2),
                             })]}
                           >
                             <dt
                               mix={[css({
-                                color:
-                                  "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                                color: tw.color("base-content", 60),
                               })]}
                             >
                               登録日
                             </dt>
                             <dd
                               mix={[css({
-                                fontWeight: "var(--font-weight-medium)",
+                                fontWeight: tw.fontWeight.medium,
                               })]}
                             >
                               {formatDate(c.createdAt)}
@@ -851,20 +844,19 @@ export const Me = clientEntry(
                           <div
                             mix={[css({
                               display: "flex",
-                              gap: "calc(var(--spacing) * 2)",
+                              gap: tw.spacing(2),
                             })]}
                           >
                             <dt
                               mix={[css({
-                                color:
-                                  "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                                color: tw.color("base-content", 60),
                               })]}
                             >
                               最終使用日
                             </dt>
                             <dd
                               mix={[css({
-                                fontWeight: "var(--font-weight-medium)",
+                                fontWeight: tw.fontWeight.medium,
                               })]}
                             >
                               {c.updatedAt ? formatDate(c.updatedAt) : "-"}
@@ -874,7 +866,7 @@ export const Me = clientEntry(
                         <div
                           mix={[css({
                             display: "flex",
-                            gap: "calc(var(--spacing) * 2)",
+                            gap: tw.spacing(2),
                           })]}
                         >
                           <button
@@ -896,7 +888,7 @@ export const Me = clientEntry(
                             type="button"
                             mix={[
                               css({
-                                color: "var(--color-error)",
+                                color: tw.color("error"),
                               }),
                               ui.btn({ variant: "ghost", size: "xs" }),
                               on("click", () => {
@@ -929,7 +921,7 @@ export const Me = clientEntry(
                 <div
                   mix={[
                     css({
-                      backgroundColor: "var(--color-base-100)",
+                      backgroundColor: tw.color("base-100"),
                     }),
                     ui.card(),
                   ]}
@@ -939,10 +931,8 @@ export const Me = clientEntry(
                       <h2 mix={[ui.cardTitle]}>Google</h2>
                       <p
                         mix={[css({
-                          fontSize: "var(--text-sm)",
-                          lineHeight: "var(--text-sm--line-height)",
-                          color:
-                            "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                          ...tw.text("sm"),
+                          color: tw.color("base-content", 60),
                         })]}
                       >
                         {googleLinked
@@ -957,7 +947,7 @@ export const Me = clientEntry(
                           disabled={busy.google}
                           mix={[
                             css({
-                              color: "var(--color-error)",
+                              color: tw.color("error"),
                               alignSelf: "flex-start",
                             }),
                             ui.btn({ variant: "ghost", size: "sm" }),
@@ -993,7 +983,7 @@ export const Me = clientEntry(
               <div
                 mix={[
                   css({
-                    backgroundColor: "var(--color-base-100)",
+                    backgroundColor: tw.color("base-100"),
                   }),
                   ui.card(),
                 ]}
@@ -1004,17 +994,15 @@ export const Me = clientEntry(
                       display: "flex",
                       alignItems: "flex-start",
                       justifyContent: "space-between",
-                      gap: "calc(var(--spacing) * 3)",
+                      gap: tw.spacing(3),
                     })]}
                   >
                     <div>
                       <h2 mix={[ui.cardTitle]}>通知</h2>
                       <p
                         mix={[css({
-                          fontSize: "var(--text-sm)",
-                          lineHeight: "var(--text-sm--line-height)",
-                          color:
-                            "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                          ...tw.text("sm"),
+                          color: tw.color("base-content", 60),
                         })]}
                       >
                         {pushSummaryText({
@@ -1027,18 +1015,17 @@ export const Me = clientEntry(
                   </header>
                   <ul
                     mix={[css({
-                      marginTop: "calc(var(--spacing) * 3)",
+                      marginTop: tw.spacing(3),
                       ":where(& > :not(:last-child))": {
                         marginBlockStart: "0",
-                        marginBlockEnd: "calc(var(--spacing) * 3)",
+                        marginBlockEnd: tw.spacing(3),
                       },
                     })]}
                   >
                     {push.subscriptions.length === 0 && (
                       <li
                         mix={[css({
-                          color:
-                            "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                          color: tw.color("base-content", 60),
                           fontStyle: "italic",
                         })]}
                       >
@@ -1048,16 +1035,15 @@ export const Me = clientEntry(
                     {push.subscriptions.map((s) => (
                       <li
                         mix={[css({
-                          borderRadius: "var(--radius-box)",
+                          borderRadius: tw.radius.box,
                           borderStyle: "solid",
                           borderWidth: "1px",
-                          borderColor: "var(--color-base-300)",
-                          backgroundColor:
-                            "color-mix(in oklab, var(--color-base-200) 40%, transparent)",
-                          padding: "calc(var(--spacing) * 4)",
+                          borderColor: tw.color("base-300"),
+                          backgroundColor: tw.color("base-200", 40),
+                          padding: tw.spacing(4),
                           ":where(& > :not(:last-child))": {
                             marginBlockStart: "0",
-                            marginBlockEnd: "calc(var(--spacing) * 2)",
+                            marginBlockEnd: tw.spacing(2),
                           },
                         })]}
                       >
@@ -1065,13 +1051,12 @@ export const Me = clientEntry(
                           mix={[css({
                             display: "flex",
                             alignItems: "baseline",
-                            gap: "calc(var(--spacing) * 3)",
+                            gap: tw.spacing(3),
                           })]}
                         >
                           <strong
                             mix={[css({
-                              fontSize: "var(--text-base)",
-                              lineHeight: "var(--text-base--line-height)",
+                              ...tw.text("base"),
                             })]}
                           >
                             {s.metadata?.deviceName?.trim() ||
@@ -1088,32 +1073,30 @@ export const Me = clientEntry(
                         <dl
                           mix={[css({
                             display: "grid",
-                            gap: "calc(var(--spacing) * 2)",
-                            fontSize: "var(--text-sm)",
-                            lineHeight: "var(--text-sm--line-height)",
-                            "@media (width >= 40rem)": {
+                            gap: tw.spacing(2),
+                            ...tw.text("sm"),
+                            [tw.sm]: {
                               gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
                             },
-                            marginTop: "calc(var(--spacing) * 1)",
+                            marginTop: tw.spacing(1),
                           })]}
                         >
                           <div
                             mix={[css({
                               display: "flex",
-                              gap: "calc(var(--spacing) * 2)",
+                              gap: tw.spacing(2),
                             })]}
                           >
                             <dt
                               mix={[css({
-                                color:
-                                  "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                                color: tw.color("base-content", 60),
                               })]}
                             >
                               更新日
                             </dt>
                             <dd
                               mix={[css({
-                                fontWeight: "var(--font-weight-medium)",
+                                fontWeight: tw.fontWeight.medium,
                               })]}
                             >
                               {formatDate(s.updatedAt)}
@@ -1122,20 +1105,19 @@ export const Me = clientEntry(
                           <div
                             mix={[css({
                               display: "flex",
-                              gap: "calc(var(--spacing) * 2)",
+                              gap: tw.spacing(2),
                             })]}
                           >
                             <dt
                               mix={[css({
-                                color:
-                                  "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                                color: tw.color("base-content", 60),
                               })]}
                             >
                               最終通知
                             </dt>
                             <dd
                               mix={[css({
-                                fontWeight: "var(--font-weight-medium)",
+                                fontWeight: tw.fontWeight.medium,
                               })]}
                             >
                               {s.metadata?.lastSuccessfulSendAt
@@ -1147,23 +1129,22 @@ export const Me = clientEntry(
                             <div
                               mix={[css({
                                 display: "flex",
-                                gap: "calc(var(--spacing) * 2)",
-                                "@media (width >= 40rem)": {
+                                gap: tw.spacing(2),
+                                [tw.sm]: {
                                   gridColumn: "span 2 / span 2",
                                 },
                               })]}
                             >
                               <dt
                                 mix={[css({
-                                  color:
-                                    "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                                  color: tw.color("base-content", 60),
                                 })]}
                               >
                                 状態
                               </dt>
                               <dd
                                 mix={[css({
-                                  fontWeight: "var(--font-weight-medium)",
+                                  fontWeight: tw.fontWeight.medium,
                                 })]}
                               >
                                 {s.metadata.lastError}
@@ -1177,8 +1158,8 @@ export const Me = clientEntry(
                         <div
                           mix={[css({
                             display: "flex",
-                            gap: "calc(var(--spacing) * 2)",
-                            marginTop: "calc(var(--spacing) * 2)",
+                            gap: tw.spacing(2),
+                            marginTop: tw.spacing(2),
                           })]}
                         >
                           <button
@@ -1212,7 +1193,7 @@ export const Me = clientEntry(
                             type="button"
                             mix={[
                               css({
-                                color: "var(--color-error)",
+                                color: tw.color("error"),
                               }),
                               ui.btn({ variant: "ghost", size: "xs" }),
                               on("click", () => {
@@ -1229,12 +1210,10 @@ export const Me = clientEntry(
                   {!push.supported && (
                     <p
                       mix={[css({
-                        fontSize: "var(--text-sm)",
-                        lineHeight: "var(--text-sm--line-height)",
-                        color:
-                          "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                        ...tw.text("sm"),
+                        color: tw.color("base-content", 60),
                         fontStyle: "italic",
-                        marginTop: "calc(var(--spacing) * 3)",
+                        marginTop: tw.spacing(3),
                       })]}
                     >
                       このブラウザーは Web Push に対応していません。
@@ -1260,7 +1239,7 @@ export const Me = clientEntry(
               <div
                 mix={[
                   css({
-                    backgroundColor: "var(--color-base-100)",
+                    backgroundColor: tw.color("base-100"),
                   }),
                   ui.card(),
                 ]}
@@ -1290,7 +1269,7 @@ export const Me = clientEntry(
                   css({
                     ":where(& > :not(:last-child))": {
                       marginBlockStart: "0",
-                      marginBlockEnd: "calc(var(--spacing) * 4)",
+                      marginBlockEnd: tw.spacing(4),
                     },
                   }),
                   ui.modalBox,
@@ -1298,9 +1277,8 @@ export const Me = clientEntry(
               >
                 <h2
                   mix={[css({
-                    fontSize: "var(--text-lg)",
-                    lineHeight: "var(--text-lg--line-height)",
-                    fontWeight: "var(--font-weight-semibold)",
+                    ...tw.text("lg"),
+                    fontWeight: tw.fontWeight.semibold,
                   })]}
                 >
                   パスキーの名前を変更
@@ -1376,7 +1354,7 @@ export const Me = clientEntry(
                   css({
                     ":where(& > :not(:last-child))": {
                       marginBlockStart: "0",
-                      marginBlockEnd: "calc(var(--spacing) * 4)",
+                      marginBlockEnd: tw.spacing(4),
                     },
                   }),
                   ui.modalBox,
@@ -1384,9 +1362,8 @@ export const Me = clientEntry(
               >
                 <h2
                   mix={[css({
-                    fontSize: "var(--text-lg)",
-                    lineHeight: "var(--text-lg--line-height)",
-                    fontWeight: "var(--font-weight-semibold)",
+                    ...tw.text("lg"),
+                    fontWeight: tw.fontWeight.semibold,
                   })]}
                 >
                   通知デバイスの名前を変更

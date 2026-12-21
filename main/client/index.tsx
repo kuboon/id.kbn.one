@@ -16,6 +16,7 @@ import {
   on,
   type SerializableValue,
 } from "@remix-run/component";
+import * as tw from "./ui/tw.ts";
 import { createClient } from "@kuboon/passkeys";
 import { init as initDpop } from "@kuboon/dpop";
 import {
@@ -237,8 +238,8 @@ export const Index = clientEntry(
       <div
         mix={[
           css({
-            backgroundColor: "var(--color-base-100)",
-            boxShadow: "var(--shadow-sm)",
+            backgroundColor: tw.color("base-100"),
+            boxShadow: tw.shadow.sm,
           }),
           ui.card({ border: true }),
         ]}
@@ -246,7 +247,7 @@ export const Index = clientEntry(
         <div
           mix={[
             css({
-              gap: "calc(var(--spacing) * 4)",
+              gap: tw.spacing(4),
             }),
             ui.cardBody,
           ]}
@@ -255,7 +256,7 @@ export const Index = clientEntry(
             mix={[css({
               display: "flex",
               flexDirection: "column",
-              gap: "calc(var(--spacing) * 3)",
+              gap: tw.spacing(3),
             })]}
           >
             <button
@@ -305,7 +306,7 @@ export const Index = clientEntry(
                   mix={[css({
                     display: "flex",
                     flexDirection: "column",
-                    gap: "calc(var(--spacing) * 2)",
+                    gap: tw.spacing(2),
                   })]}
                 >
                   <input
@@ -324,7 +325,7 @@ export const Index = clientEntry(
                   <div
                     mix={[css({
                       display: "flex",
-                      gap: "calc(var(--spacing) * 2)",
+                      gap: tw.spacing(2),
                     })]}
                   >
                     <button

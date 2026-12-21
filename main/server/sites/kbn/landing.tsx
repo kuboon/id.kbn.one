@@ -3,6 +3,7 @@
  */
 
 import { css, type Handle } from "@remix-run/component";
+import * as tw from "../../../client/ui/tw.ts";
 import { Index } from "../../../client/index.tsx";
 import type { LandingProps } from "../landing.ts";
 
@@ -12,11 +13,11 @@ export function KbnLanding(handle: Handle<LandingProps>) {
       mix={[css({
         marginInline: "auto",
         width: "100%",
-        maxWidth: "var(--container-md)",
-        padding: "calc(var(--spacing) * 6)",
+        maxWidth: tw.container.md,
+        padding: tw.spacing(6),
         ":where(& > :not(:last-child))": {
           marginBlockStart: "0",
-          marginBlockEnd: "calc(var(--spacing) * 6)",
+          marginBlockEnd: tw.spacing(6),
         },
       })]}
     >
@@ -27,9 +28,8 @@ export function KbnLanding(handle: Handle<LandingProps>) {
       >
         <h1
           mix={[css({
-            fontSize: "var(--text-3xl)",
-            lineHeight: "var(--text-3xl--line-height)",
-            fontWeight: "var(--font-weight-bold)",
+            ...tw.text("3xl"),
+            fontWeight: tw.fontWeight.bold,
           })]}
         >
           kbn.one ID
