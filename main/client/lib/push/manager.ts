@@ -8,7 +8,6 @@ import type {
   PushSubscriptionItem,
 } from "./types.ts";
 import { collectPushMetadata } from "./device.ts";
-import { confirmDialog } from "../confirm-dialog.ts";
 
 const extractErrorMessage = async (response: Response): Promise<string> => {
   try {
@@ -39,7 +38,7 @@ export interface PushManager {
 }
 
 export function createPushManager(deps: PushManagerDeps): PushManager {
-  const { fetchDpop, isClientEnv, setStatus, onChange } = deps;
+  const { fetchDpop, isClientEnv, setStatus, onChange, confirm } = deps;
 
   const state: PushManagerState = {
     supported: false,
@@ -208,7 +207,7 @@ export function createPushManager(deps: PushManagerDeps): PushManager {
 
   const remove = async (id: string): Promise<void> => {
     if (!id) return;
-    const ok = await confirmDialog("このデバイスの通知登録を解除しますか？", {
+    const ok = await confirm("このデバイスの通知登録を解除しますか？", {
       confirmLabel: "解除",
       danger: true,
     });

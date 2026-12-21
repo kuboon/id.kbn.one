@@ -31,6 +31,7 @@ import {
   issueAuthzRequest,
   OAuthError,
 } from "../lib/oauth/tokens.ts";
+import * as ui from "../../client/ui/styles.ts";
 
 const errorPage = (context: RequestContext, message: string): Response =>
   new Response(
@@ -45,7 +46,7 @@ const renderErrorArgs = (
   const res = renderPage(
     context,
     <main class="mx-auto w-full max-w-md p-6">
-      <div role="alert" class="alert alert-error alert-soft">
+      <div role="alert" mix={[ui.alert({ kind: "error", soft: true })]}>
         <span>{message}</span>
       </div>
     </main>,

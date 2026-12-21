@@ -7,6 +7,7 @@
 import type { Handle } from "@remix-run/component";
 import { Index } from "../../../client/index.tsx";
 import type { LandingProps } from "../landing.ts";
+import * as ui from "../../../client/ui/styles.ts";
 
 export function UrakoLanding(handle: Handle<LandingProps>) {
   return () => (
@@ -16,7 +17,7 @@ export function UrakoLanding(handle: Handle<LandingProps>) {
         <p class="text-base-content/70">会員 ID</p>
       </header>
 
-      <div role="status" class="alert alert-warning alert-soft">
+      <div role="status" mix={[ui.alert({ kind: "warning", soft: true })]}>
         <span>現在試験運用中です</span>
       </div>
 

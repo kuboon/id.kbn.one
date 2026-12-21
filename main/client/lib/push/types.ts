@@ -45,4 +45,9 @@ export interface PushManagerDeps {
     autoHide?: boolean,
   ) => void;
   onChange: () => void;
+  /** Asks a yes/no question (the page's confirm dialog). */
+  confirm: (
+    message: string,
+    options?: { confirmLabel?: string; danger?: boolean },
+  ) => Promise<boolean>;
 }

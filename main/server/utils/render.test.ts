@@ -41,7 +41,7 @@ Deno.test("/: renders without nested <template>", async () => {
 Deno.test("/me: renders without nested <template>", async () => {
   const raw = await html("/me");
   assertNoBodyTemplate("/me", raw);
-  if (!raw.includes("loading loading-spinner")) {
+  if (!raw.includes(`aria-label="loading"`)) {
     throw new Error("/me: loading shell missing");
   }
 });

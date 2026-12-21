@@ -25,6 +25,7 @@ import {
   showPasskeyGuide,
 } from "./lib/passkey-support.ts";
 import { startGoogleSignIn } from "./lib/google-signin.ts";
+import * as ui from "./ui/styles.ts";
 
 type AlertKind = "info" | "success" | "warning" | "error";
 
@@ -220,9 +221,12 @@ export const Authorize = clientEntry(
           <h1 class="text-2xl font-bold">{siteName}</h1>
         </header>
 
-        <div class="card card-border bg-base-100">
-          <div class="card-body gap-3">
-            <div role="alert" class={`alert alert-${status.kind} alert-soft`}>
+        <div class="bg-base-100" mix={[ui.card({ border: true })]}>
+          <div class="gap-3" mix={[ui.cardBody]}>
+            <div
+              role="alert"
+              mix={[ui.alert({ kind: status.kind, soft: true })]}
+            >
               <span>{status.message}</span>
             </div>
 
@@ -235,10 +239,12 @@ export const Authorize = clientEntry(
             {isPasskeyBlocked(passkeySupport) && (
               <button
                 type="button"
-                class="btn btn-ghost btn-sm btn-block"
-                mix={[on("click", () => {
-                  showPasskeyGuide();
-                })]}
+                mix={[
+                  ui.btn({ variant: "ghost", size: "sm", block: true }),
+                  on("click", () => {
+                    showPasskeyGuide();
+                  }),
+                ]}
               >
                 パスキーを使う手順を見る
               </button>
@@ -249,10 +255,12 @@ export const Authorize = clientEntry(
                 <button
                   type="button"
                   disabled={busy.signin || busy.register || busy.google}
-                  class="btn btn-primary btn-block"
-                  mix={[on("click", () => {
-                    void signIn();
-                  })]}
+                  mix={[
+                    ui.btn({ variant: "primary", block: true }),
+                    on("click", () => {
+                      void signIn();
+                    }),
+                  ]}
                 >
                   パスキーでサインイン
                 </button>
@@ -260,10 +268,12 @@ export const Authorize = clientEntry(
                   <button
                     type="button"
                     disabled={busy.signin || busy.register || busy.google}
-                    class="btn btn-outline btn-block"
-                    mix={[on("click", () => {
-                      void signInWithGoogle();
-                    })]}
+                    mix={[
+                      ui.btn({ variant: "outline", block: true }),
+                      on("click", () => {
+                        void signInWithGoogle();
+                      }),
+                    ]}
                   >
                     Google でサインイン
                   </button>
@@ -273,11 +283,13 @@ export const Authorize = clientEntry(
                     <button
                       type="button"
                       disabled={busy.signin || busy.register || busy.google}
-                      class="btn btn-outline btn-block"
-                      mix={[on("click", () => {
-                        registerMode = true;
-                        handle.update();
-                      })]}
+                      mix={[
+                        ui.btn({ variant: "outline", block: true }),
+                        on("click", () => {
+                          registerMode = true;
+                          handle.update();
+                        }),
+                      ]}
                     >
                       アカウントを作成
                     </button>
@@ -289,31 +301,38 @@ export const Authorize = clientEntry(
                         type="text"
                         placeholder="ニックネーム（任意）"
                         autocomplete="nickname"
-                        class="input input-bordered w-full"
+                        class="w-full"
+                        mix={[ui.input]}
                         disabled={busy.register}
                       />
                       <div class="flex gap-2">
                         <button
                           type="button"
                           disabled={busy.signin || busy.register || busy.google}
-                          class="btn btn-primary flex-1"
-                          mix={[on("click", () => {
-                            const input = document.getElementById(
-                              REGISTER_INPUT_ID,
-                            ) as HTMLInputElement | null;
-                            void createAccount(input?.value ?? "");
-                          })]}
+                          class="flex-1"
+                          mix={[
+                            ui.btn({ variant: "primary" }),
+                            on("click", () => {
+                              const input = document.getElementById(
+                                REGISTER_INPUT_ID,
+                              ) as HTMLInputElement | null;
+                              void createAccount(input?.value ?? "");
+                            }),
+                          ]}
                         >
                           登録
                         </button>
                         <button
                           type="button"
                           disabled={busy.register}
-                          class="btn btn-ghost flex-1"
-                          mix={[on("click", () => {
-                            registerMode = false;
-                            handle.update();
-                          })]}
+                          class="flex-1"
+                          mix={[
+                            ui.btn({ variant: "ghost" }),
+                            on("click", () => {
+                              registerMode = false;
+                              handle.update();
+                            }),
+                          ]}
                         >
                           キャンセル
                         </button>

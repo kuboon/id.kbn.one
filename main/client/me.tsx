@@ -25,7 +25,7 @@ import {
 } from "@remix-run/component";
 import { createClient } from "@kuboon/passkeys";
 import { init as initDpop } from "@kuboon/dpop";
-import { confirmDialog } from "./lib/confirm-dialog.ts";
+import { createConfirmDialog } from "./lib/confirm-dialog.tsx";
 import { startGoogleSignIn } from "./lib/google-signin.ts";
 import { showGuideIfWebAuthnMissing } from "./lib/passkey-support.ts";
 import {
@@ -33,6 +33,7 @@ import {
   type PushManager,
   pushSummaryText,
 } from "./lib/push/mod.ts";
+import * as ui from "./ui/styles.ts";
 
 type AlertKind = "info" | "success" | "warning" | "error";
 
@@ -133,6 +134,8 @@ export const Me = clientEntry(
       saveNickname: false,
       google: false,
     };
+
+    const confirmDialog = createConfirmDialog(() => handle.update());
 
     let fetchDpop: typeof fetch | null = null;
     let passkeyClient: ReturnType<typeof createClient> | null = null;
@@ -296,7 +299,7 @@ export const Me = clientEntry(
 
     const deleteCredential = async (id: string) => {
       if (!fetchDpop) return;
-      const ok = await confirmDialog(
+      const ok = await confirmDialog.ask(
         "このパスキーを削除しますか？この操作は取り消せません。",
         { confirmLabel: "削除", danger: true },
       );
@@ -391,7 +394,7 @@ export const Me = clientEntry(
 
     const deleteAccount = async () => {
       if (!account || busy.deleteAccount || !fetchDpop) return;
-      const ok = await confirmDialog(
+      const ok = await confirmDialog.ask(
         "アカウントを削除するとすべてのパスキーが消えます。この操作は取り消せません。続行しますか？",
         { confirmLabel: "アカウントを削除", danger: true },
       );
@@ -468,7 +471,7 @@ export const Me = clientEntry(
 
     const unlinkGoogle = async () => {
       if (!fetchDpop || busy.google) return;
-      const ok = await confirmDialog(
+      const ok = await confirmDialog.ask(
         "Google の連携を解除すると、Google ではサインインできなくなります。続行しますか？",
         { confirmLabel: "解除", danger: true },
       );
@@ -505,6 +508,7 @@ export const Me = clientEntry(
           isClientEnv,
           setStatus,
           onChange: () => handle.update(),
+          confirm: confirmDialog.ask,
         });
         pushManager.init();
         const session = await getSession();
@@ -539,25 +543,29 @@ export const Me = clientEntry(
             <button
               type="button"
               disabled={busy.logout}
-              class="btn btn-outline btn-sm"
-              mix={[on("click", () => {
-                void logout();
-              })]}
+              mix={[
+                ui.btn({ variant: "outline", size: "sm" }),
+                on("click", () => {
+                  void logout();
+                }),
+              ]}
             >
               ログアウト
             </button>
           </header>
 
           <div
-            class="toast toast-top toast-end"
+            mix={[ui.toastTopEnd]}
             aria-live="polite"
             aria-atomic="true"
           >
             {status && (
               <div
                 role="status"
-                class={`alert alert-${status.kind}`}
-                mix={[on("click", () => dismissStatus())]}
+                mix={[
+                  ui.alert({ kind: status.kind }),
+                  on("click", () => dismissStatus()),
+                ]}
               >
                 <span>{status.message}</span>
               </div>
@@ -567,7 +575,7 @@ export const Me = clientEntry(
           {phase === "loading" && (
             <div class="flex justify-center py-12">
               <span
-                class="loading loading-spinner loading-lg"
+                mix={[ui.loadingSpinner]}
                 aria-label="loading"
               >
               </span>
@@ -575,16 +583,16 @@ export const Me = clientEntry(
           )}
 
           {phase === "error" && (
-            <div role="alert" class="alert alert-error">
+            <div role="alert" mix={[ui.alert({ kind: "error" })]}>
               <span>{errorMessage ?? "エラーが発生しました。"}</span>
             </div>
           )}
 
           {phase === "ready" && account && push && (
             <section class="space-y-10">
-              <div class="card bg-base-100">
-                <div class="card-body">
-                  <h2 class="card-title">プロフィール情報</h2>
+              <div class="bg-base-100" mix={[ui.card()]}>
+                <div mix={[ui.cardBody]}>
+                  <h2 mix={[ui.cardTitle]}>プロフィール情報</h2>
                   {
                     /*
                     daisyUI 5 では form-control / label-text が廃止され、.label は
@@ -593,27 +601,29 @@ export const Me = clientEntry(
                     組む。
                   */
                   }
-                  <fieldset class="fieldset w-full max-w-sm">
-                    <legend class="fieldset-legend">ユーザーID</legend>
+                  <fieldset class="w-full max-w-sm" mix={[ui.fieldset]}>
+                    <legend mix={[ui.fieldsetLegend]}>ユーザーID</legend>
                     <input
                       type="text"
                       name="userId"
                       readonly
                       value={account.user.id}
-                      class="input input-bordered w-full font-mono"
+                      class="w-full font-mono"
+                      mix={[ui.input]}
                     />
                   </fieldset>
-                  <fieldset class="fieldset w-full max-w-sm">
-                    <legend class="fieldset-legend">ニックネーム</legend>
-                    <div class="join w-full">
+                  <fieldset class="w-full max-w-sm" mix={[ui.fieldset]}>
+                    <legend mix={[ui.fieldsetLegend]}>ニックネーム</legend>
+                    <div class="w-full" mix={[ui.join]}>
                       <input
                         type="text"
                         name="nickname"
                         maxlength={NICKNAME_MAX_LENGTH}
                         placeholder="表示名（未設定）"
                         defaultValue={account.nickname}
-                        class="input input-bordered join-item flex-1"
+                        class="flex-1"
                         mix={[
+                          ui.input,
                           ref((node) => {
                             nicknameInput = node as HTMLInputElement;
                           }),
@@ -628,26 +638,28 @@ export const Me = clientEntry(
                       <button
                         type="button"
                         disabled={busy.saveNickname}
-                        class="btn btn-primary join-item"
-                        mix={[on("click", () => {
-                          void saveNickname();
-                        })]}
+                        mix={[
+                          ui.btn({ variant: "primary" }),
+                          on("click", () => {
+                            void saveNickname();
+                          }),
+                        ]}
                       >
                         保存
                       </button>
                     </div>
-                    <p class="fieldset-label">
+                    <p mix={[ui.fieldsetLabel]}>
                       連携アプリに渡される表示名です。空にすると削除します。
                     </p>
                   </fieldset>
                 </div>
               </div>
 
-              <div class="card bg-base-100">
-                <div class="card-body">
+              <div class="bg-base-100" mix={[ui.card()]}>
+                <div mix={[ui.cardBody]}>
                   <header class="flex items-start justify-between gap-3">
                     <div>
-                      <h2 class="card-title">パスキー</h2>
+                      <h2 mix={[ui.cardTitle]}>パスキー</h2>
                       <p class="text-sm text-base-content/60">
                         新しいデバイスを登録したり、不要な鍵を削除できます。
                       </p>
@@ -683,23 +695,28 @@ export const Me = clientEntry(
                         <div class="flex gap-2">
                           <button
                             type="button"
-                            class="btn btn-ghost btn-xs"
-                            mix={[on("click", () => {
-                              credentialEdit = {
-                                id: c.id,
-                                original: c.nickname?.trim() ?? "",
-                              };
-                              handle.update();
-                            })]}
+                            mix={[
+                              ui.btn({ variant: "ghost", size: "xs" }),
+                              on("click", () => {
+                                credentialEdit = {
+                                  id: c.id,
+                                  original: c.nickname?.trim() ?? "",
+                                };
+                                handle.update();
+                              }),
+                            ]}
                           >
                             変更
                           </button>
                           <button
                             type="button"
-                            class="btn btn-ghost btn-xs text-error"
-                            mix={[on("click", () => {
-                              void deleteCredential(c.id);
-                            })]}
+                            class="text-error"
+                            mix={[
+                              ui.btn({ variant: "ghost", size: "xs" }),
+                              on("click", () => {
+                                void deleteCredential(c.id);
+                              }),
+                            ]}
                           >
                             削除
                           </button>
@@ -710,10 +727,12 @@ export const Me = clientEntry(
                   <button
                     type="button"
                     disabled={busy.addPasskey}
-                    class="btn btn-primary btn-sm"
-                    mix={[on("click", () => {
-                      void addPasskey();
-                    })]}
+                    mix={[
+                      ui.btn({ variant: "primary", size: "sm" }),
+                      on("click", () => {
+                        void addPasskey();
+                      }),
+                    ]}
                   >
                     別の鍵を追加
                   </button>
@@ -721,10 +740,10 @@ export const Me = clientEntry(
               </div>
 
               {googleEnabled && (
-                <div class="card bg-base-100">
-                  <div class="card-body">
+                <div class="bg-base-100" mix={[ui.card()]}>
+                  <div mix={[ui.cardBody]}>
                     <header>
-                      <h2 class="card-title">Google</h2>
+                      <h2 mix={[ui.cardTitle]}>Google</h2>
                       <p class="text-sm text-base-content/60">
                         {googleLinked
                           ? "Google アカウントでもサインインできます。"
@@ -736,10 +755,13 @@ export const Me = clientEntry(
                         <button
                           type="button"
                           disabled={busy.google}
-                          class="btn btn-ghost btn-sm text-error self-start"
-                          mix={[on("click", () => {
-                            void unlinkGoogle();
-                          })]}
+                          class="text-error self-start"
+                          mix={[
+                            ui.btn({ variant: "ghost", size: "sm" }),
+                            on("click", () => {
+                              void unlinkGoogle();
+                            }),
+                          ]}
                         >
                           連携を解除
                         </button>
@@ -748,10 +770,13 @@ export const Me = clientEntry(
                         <button
                           type="button"
                           disabled={busy.google || googleLinked === null}
-                          class="btn btn-primary btn-sm self-start"
-                          mix={[on("click", () => {
-                            void linkGoogle();
-                          })]}
+                          class="self-start"
+                          mix={[
+                            ui.btn({ variant: "primary", size: "sm" }),
+                            on("click", () => {
+                              void linkGoogle();
+                            }),
+                          ]}
                         >
                           Google を連携
                         </button>
@@ -760,11 +785,11 @@ export const Me = clientEntry(
                 </div>
               )}
 
-              <div class="card bg-base-100">
-                <div class="card-body">
+              <div class="bg-base-100" mix={[ui.card()]}>
+                <div mix={[ui.cardBody]}>
                   <header class="flex items-start justify-between gap-3">
                     <div>
-                      <h2 class="card-title">通知</h2>
+                      <h2 mix={[ui.cardTitle]}>通知</h2>
                       <p class="text-sm text-base-content/60">
                         {pushSummaryText({
                           support: push.support,
@@ -788,7 +813,9 @@ export const Me = clientEntry(
                               "登録済みデバイス"}
                           </strong>
                           {push.currentId === s.id && (
-                            <span class="badge badge-success badge-sm">
+                            <span
+                              mix={[ui.badge({ color: "success", size: "sm" })]}
+                            >
                               このデバイス
                             </span>
                           )}
@@ -823,32 +850,40 @@ export const Me = clientEntry(
                         <div class="flex gap-2 mt-2">
                           <button
                             type="button"
-                            class="btn btn-ghost btn-xs"
-                            mix={[on("click", () => {
-                              pushDeviceEdit = {
-                                id: s.id,
-                                original: s.metadata?.deviceName?.trim() ?? "",
-                              };
-                              handle.update();
-                            })]}
+                            mix={[
+                              ui.btn({ variant: "ghost", size: "xs" }),
+                              on("click", () => {
+                                pushDeviceEdit = {
+                                  id: s.id,
+                                  original: s.metadata?.deviceName?.trim() ??
+                                    "",
+                                };
+                                handle.update();
+                              }),
+                            ]}
                           >
                             名前を変更
                           </button>
                           <button
                             type="button"
-                            class="btn btn-ghost btn-xs"
-                            mix={[on("click", () => {
-                              void pushManager?.test(s.id);
-                            })]}
+                            mix={[
+                              ui.btn({ variant: "ghost", size: "xs" }),
+                              on("click", () => {
+                                void pushManager?.test(s.id);
+                              }),
+                            ]}
                           >
                             テスト通知
                           </button>
                           <button
                             type="button"
-                            class="btn btn-ghost btn-xs text-error"
-                            mix={[on("click", () => {
-                              void pushManager?.remove(s.id);
-                            })]}
+                            class="text-error"
+                            mix={[
+                              ui.btn({ variant: "ghost", size: "xs" }),
+                              on("click", () => {
+                                void pushManager?.remove(s.id);
+                              }),
+                            ]}
                           >
                             解除
                           </button>
@@ -864,8 +899,10 @@ export const Me = clientEntry(
                   <button
                     type="button"
                     disabled={!push.supported || push.loading}
-                    class="btn btn-primary btn-sm"
-                    mix={[on("click", () => handlePushSubscribe())]}
+                    mix={[
+                      ui.btn({ variant: "primary", size: "sm" }),
+                      on("click", () => handlePushSubscribe()),
+                    ]}
                   >
                     {push.support !== "ready"
                       ? "通知を受け取る手順を見る"
@@ -876,15 +913,17 @@ export const Me = clientEntry(
                 </div>
               </div>
 
-              <div class="card bg-base-100">
-                <div class="card-body">
+              <div class="bg-base-100" mix={[ui.card()]}>
+                <div mix={[ui.cardBody]}>
                   <button
                     type="button"
                     disabled={busy.deleteAccount}
-                    class="btn btn-error btn-block"
-                    mix={[on("click", () => {
-                      void deleteAccount();
-                    })]}
+                    mix={[
+                      ui.btn({ variant: "error", block: true }),
+                      on("click", () => {
+                        void deleteAccount();
+                      }),
+                    ]}
                   >
                     アカウントを削除
                   </button>
@@ -894,12 +933,12 @@ export const Me = clientEntry(
           )}
 
           {credentialEdit && (
-            <div class="modal modal-open" role="dialog" aria-modal="true">
-              <div class="modal-box space-y-4">
+            <div data-open mix={[ui.modal]} role="dialog" aria-modal="true">
+              <div class="space-y-4" mix={[ui.modalBox]}>
                 <h2 class="text-lg font-semibold">パスキーの名前を変更</h2>
-                <label class="form-control w-full">
-                  <div class="label">
-                    <span class="label-text">表示名</span>
+                <label class="w-full">
+                  <div mix={[ui.label]}>
+                    <span>表示名</span>
                   </div>
                   <input
                     id={CREDENTIAL_INPUT_ID}
@@ -908,56 +947,62 @@ export const Me = clientEntry(
                     autocomplete="off"
                     required
                     value={credentialEdit.original}
-                    class="input input-bordered"
+                    mix={[ui.input]}
                   />
                 </label>
-                <div class="modal-action">
+                <div mix={[ui.modalAction]}>
                   <button
                     type="button"
-                    class="btn btn-ghost"
-                    mix={[on("click", () => {
-                      credentialEdit = null;
-                      handle.update();
-                    })]}
+                    mix={[
+                      ui.btn({ variant: "ghost" }),
+                      on("click", () => {
+                        credentialEdit = null;
+                        handle.update();
+                      }),
+                    ]}
                   >
                     キャンセル
                   </button>
                   <button
                     type="button"
-                    class="btn btn-primary"
-                    mix={[on("click", () => {
-                      if (!credentialEdit) {
-                        return;
-                      }
-                      const input = document.getElementById(
-                        CREDENTIAL_INPUT_ID,
-                      ) as HTMLInputElement | null;
-                      if (input) {
-                        void renameCredential(credentialEdit.id, input.value);
-                      }
-                    })]}
+                    mix={[
+                      ui.btn({ variant: "primary" }),
+                      on("click", () => {
+                        if (!credentialEdit) {
+                          return;
+                        }
+                        const input = document.getElementById(
+                          CREDENTIAL_INPUT_ID,
+                        ) as HTMLInputElement | null;
+                        if (input) {
+                          void renameCredential(credentialEdit.id, input.value);
+                        }
+                      }),
+                    ]}
                   >
                     保存
                   </button>
                 </div>
               </div>
               <div
-                class="modal-backdrop"
-                mix={[on("click", () => {
-                  credentialEdit = null;
-                  handle.update();
-                })]}
+                mix={[
+                  ui.modalBackdrop,
+                  on("click", () => {
+                    credentialEdit = null;
+                    handle.update();
+                  }),
+                ]}
               />
             </div>
           )}
 
           {pushDeviceEdit && (
-            <div class="modal modal-open" role="dialog" aria-modal="true">
-              <div class="modal-box space-y-4">
+            <div data-open mix={[ui.modal]} role="dialog" aria-modal="true">
+              <div class="space-y-4" mix={[ui.modalBox]}>
                 <h2 class="text-lg font-semibold">通知デバイスの名前を変更</h2>
-                <label class="form-control w-full">
-                  <div class="label">
-                    <span class="label-text">表示名</span>
+                <label class="w-full">
+                  <div mix={[ui.label]}>
+                    <span>表示名</span>
                   </div>
                   <input
                     id={PUSH_DEVICE_INPUT_ID}
@@ -966,48 +1011,56 @@ export const Me = clientEntry(
                     autocomplete="off"
                     required
                     value={pushDeviceEdit.original}
-                    class="input input-bordered"
+                    mix={[ui.input]}
                   />
                 </label>
-                <div class="modal-action">
+                <div mix={[ui.modalAction]}>
                   <button
                     type="button"
-                    class="btn btn-ghost"
-                    mix={[on("click", () => {
-                      pushDeviceEdit = null;
-                      handle.update();
-                    })]}
+                    mix={[
+                      ui.btn({ variant: "ghost" }),
+                      on("click", () => {
+                        pushDeviceEdit = null;
+                        handle.update();
+                      }),
+                    ]}
                   >
                     キャンセル
                   </button>
                   <button
                     type="button"
-                    class="btn btn-primary"
-                    mix={[on("click", () => {
-                      if (!pushDeviceEdit) {
-                        return;
-                      }
-                      const input = document.getElementById(
-                        PUSH_DEVICE_INPUT_ID,
-                      ) as HTMLInputElement | null;
-                      if (input) {
-                        void handlePushRename(pushDeviceEdit.id, input.value);
-                      }
-                    })]}
+                    mix={[
+                      ui.btn({ variant: "primary" }),
+                      on("click", () => {
+                        if (!pushDeviceEdit) {
+                          return;
+                        }
+                        const input = document.getElementById(
+                          PUSH_DEVICE_INPUT_ID,
+                        ) as HTMLInputElement | null;
+                        if (input) {
+                          void handlePushRename(pushDeviceEdit.id, input.value);
+                        }
+                      }),
+                    ]}
                   >
                     保存
                   </button>
                 </div>
               </div>
               <div
-                class="modal-backdrop"
-                mix={[on("click", () => {
-                  pushDeviceEdit = null;
-                  handle.update();
-                })]}
+                mix={[
+                  ui.modalBackdrop,
+                  on("click", () => {
+                    pushDeviceEdit = null;
+                    handle.update();
+                  }),
+                ]}
               />
             </div>
           )}
+
+          {confirmDialog.view()}
         </main>
       );
     };
