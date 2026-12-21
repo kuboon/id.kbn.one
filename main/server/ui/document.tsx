@@ -2,13 +2,13 @@
  * Document — the persistent HTML shell + content `<Frame>`.
  *
  * Direct page loads render the full document; clicks on links with
- * `rmx-target="content"` swap the frame body via the client runtime.
+ * `data-rmx-target="content"` swap the frame body via the client runtime.
  * All page-specific JS is loaded via the clientEntry hydration markers
  * the framework emits, so the only `<script>` we need in `<head>` is the
  * runtime boot at `/mod.js`.
  */
 
-import { Frame, type Handle } from "@remix-run/ui";
+import { Frame, type Handle } from "@remix-run/component";
 import { siteName } from "../config.ts";
 import { routes } from "../routes.ts";
 
@@ -48,7 +48,7 @@ export function Document(handle: Handle<DocumentProps>) {
             <a
               class="btn btn-ghost text-xl"
               href={routes.home.href()}
-              rmx-target="content"
+              data-rmx-target="content"
             >
               {siteName}
             </a>
@@ -57,7 +57,7 @@ export function Document(handle: Handle<DocumentProps>) {
             <a
               class="btn btn-ghost btn-sm"
               href={routes.docs.href()}
-              rmx-target="content"
+              data-rmx-target="content"
             >
               Docs
             </a>

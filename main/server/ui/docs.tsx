@@ -7,7 +7,7 @@
  * `idpOrigin`, so a local server shows URLs that work against it.
  */
 
-import type { Handle, RemixNode } from "@remix-run/ui";
+import type { Handle, RemixNode } from "@remix-run/component";
 
 type DocsProps = {
   idpOrigin: string;

@@ -40,6 +40,7 @@
     "npm:@peculiar/asn1-schema@^2.6.0": "2.6.0",
     "npm:@peculiar/asn1-x509@^2.6.1": "2.6.1",
     "npm:@peculiar/x509@^1.14.3": "1.14.3",
+    "npm:@remix-run/component@^1.5.0": "1.5.0",
     "npm:@remix-run/cors-middleware@0.1.7": "0.1.7",
     "npm:@remix-run/fetch-router@0.20.1": "0.20.1",
     "npm:@remix-run/html-template@~0.3.1": "0.3.1",
@@ -49,8 +50,6 @@
     "npm:@remix-run/session@~0.4.1": "0.4.2",
     "npm:@remix-run/session@~0.4.2": "0.4.2",
     "npm:@remix-run/static-middleware@0.4.13": "0.4.13",
-    "npm:@remix-run/ui@~0.1.1": "0.1.2",
-    "npm:@remix-run/ui@~0.1.2": "0.1.2",
     "npm:@tailwindcss/oxide@4.1.18": "4.1.18",
     "npm:@tailwindcss/oxide@^4.1.18": "4.1.18",
     "npm:@types/node@*": "18.19.130",
@@ -761,6 +760,12 @@
     "@poppinss/exception@1.2.3": {
       "integrity": "sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw=="
     },
+    "@remix-run/component@1.5.0": {
+      "integrity": "sha512-WYQv5Val5KQ+rWP/XlnAQjpSWAjMyI68n/bYzep/pyrMFX3LVaMgf9Qv2KrWGk9js11a2tXXAAp8luQTJnjBbA==",
+      "dependencies": [
+        "@types/dom-navigation"
+      ]
+    },
     "@remix-run/cors-middleware@0.1.7": {
       "integrity": "sha512-zbjwCFDwtHDSjyt6sgVVPkFiFfSkmkYPT74nrHClbF+pZx1ra+q93Rpcthbok0cv4IH1f0cagLbf8Jh+IEWNwA==",
       "dependencies": [
@@ -841,12 +846,6 @@
     },
     "@remix-run/terminal@0.1.0": {
       "integrity": "sha512-vxiiCm3yQTBeG4j9Lm4PVZElEdD7gBNm+Q2rqTGMlE4ImrWFoq7h2Jk1y3BMylNZYz0m3pzihQ5G2sbY1XtdLg=="
-    },
-    "@remix-run/ui@0.1.2": {
-      "integrity": "sha512-k7olhXoiLAOu4mqTiyM+oBPuCmVU2qsY9kO6oxLvS3nrcURKxHkmNVw2i/MPJ1/G2nm1dKJfqcoMXU04wu1Fbw==",
-      "dependencies": [
-        "@types/dom-navigation"
-      ]
     },
     "@sindresorhus/is@7.2.0": {
       "integrity": "sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw=="
@@ -1490,6 +1489,7 @@
       "jsr:@std/assert@^1.0.19",
       "jsr:@std/cli@^1.0.32",
       "jsr:@std/ulid@1",
+      "npm:@remix-run/component@^1.5.0",
       "npm:@remix-run/cors-middleware@0.1.7",
       "npm:@remix-run/fetch-router@0.20.1",
       "npm:@remix-run/html-template@~0.3.1",
@@ -1497,7 +1497,6 @@
       "npm:@remix-run/response@~0.3.7",
       "npm:@remix-run/session@~0.4.2",
       "npm:@remix-run/static-middleware@0.4.13",
-      "npm:@remix-run/ui@~0.1.2",
       "npm:arktype@^2.2.3",
       "npm:daisyui@^5.7.16",
       "npm:tailwindcss@^4.3.3"
@@ -1530,8 +1529,7 @@
       "main/client": {
         "dependencies": [
           "jsr:@kuboon/browser-how-to@~0.2.1",
-          "jsr:@kuboon/dpop@0.3",
-          "npm:@remix-run/ui@~0.1.1"
+          "jsr:@kuboon/dpop@0.3"
         ]
       },
       "main/server": {

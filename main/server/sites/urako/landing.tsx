@@ -4,7 +4,7 @@
  * sign-in to work.
  */
 
-import type { Handle } from "@remix-run/ui";
+import type { Handle } from "@remix-run/component";
 import { Index } from "../../../client/index.tsx";
 import type { LandingProps } from "../landing.ts";
 
