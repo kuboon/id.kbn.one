@@ -18,7 +18,7 @@ Deno.test("GET /docs renders the RP reference inside the shell", async () => {
 });
 
 Deno.test("docs: examples name this IdP's own origin", async () => {
-  const { html } = await getDocs({ "rmx-frame": "1" });
+  const { html } = await getDocs({ "x-remix-frame": "true" });
   assert(!html.includes("<html"), "a frame request gets the fragment only");
   assert(html.includes(`${idpOrigin}/rp.js`));
   assert(html.includes(`${idpOrigin}/.well-known/jwks.json`));

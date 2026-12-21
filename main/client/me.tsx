@@ -22,7 +22,7 @@ import {
   on,
   ref,
   type SerializableValue,
-} from "@remix-run/ui";
+} from "@remix-run/component";
 import { createClient } from "@kuboon/passkeys";
 import { init as initDpop } from "@kuboon/dpop";
 import { confirmDialog } from "./lib/confirm-dialog.ts";
@@ -120,7 +120,7 @@ export const Me = clientEntry(
      * Live handle to the nickname field. The DOM owns the value: the input is
      * seeded once with `defaultValue` and read back from here at save time.
      * Binding `value=` to state instead would register it as a controlled
-     * input, and @remix-run/ui's reflection microtask would snap each
+     * input, and @remix-run/component's reflection microtask would snap each
      * keystroke back to the last rendered prop — the field stops accepting
      * input.
      */

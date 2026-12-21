@@ -25,7 +25,7 @@ JWT を渡す。Web Push の配信と、remote MCP サーバ向けの OAuth 2.1
   が無く、成功を返し続けたまま保証だけが消えるので、D1 を使う）
 - **ルーター**:
   [`@remix-run/fetch-router`](https://github.com/remix-run/remix/tree/main/packages/fetch-router) +
-  Frame ベースの shell ナビゲーション (`@remix-run/ui`)
+  Frame ベースの shell ナビゲーション (`@remix-run/component`)
 - **セッション**: `@remix-run/session` を `@kbn/session-storage-kv` 経由で
   `KvRepo` に保存。DPoP セッションは `@kbn/dpop-session-middleware` が
   thumbprint をキーに管理
