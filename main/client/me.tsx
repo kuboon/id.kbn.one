@@ -18,6 +18,7 @@
 
 import {
   clientEntry,
+  css,
   type Handle,
   on,
   ref,
@@ -537,9 +538,35 @@ export const Me = clientEntry(
     return () => {
       const push = pushManager?.state ?? null;
       return (
-        <main class="mx-auto w-full max-w-3xl p-6 space-y-10">
-          <header class="flex items-center justify-between gap-3">
-            <h1 class="text-2xl font-bold">アカウント</h1>
+        <main
+          mix={[css({
+            marginInline: "auto",
+            width: "100%",
+            maxWidth: "48rem",
+            padding: "1.5rem",
+            ":where(& > :not(:last-child))": {
+              marginBlockStart: "0",
+              marginBlockEnd: "2.5rem",
+            },
+          })]}
+        >
+          <header
+            mix={[css({
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "0.75rem",
+            })]}
+          >
+            <h1
+              mix={[css({
+                fontSize: "1.5rem",
+                lineHeight: "2rem",
+                fontWeight: "700",
+              })]}
+            >
+              アカウント
+            </h1>
             <button
               type="button"
               disabled={busy.logout}
@@ -573,7 +600,13 @@ export const Me = clientEntry(
           </div>
 
           {phase === "loading" && (
-            <div class="flex justify-center py-12">
+            <div
+              mix={[css({
+                display: "flex",
+                justifyContent: "center",
+                paddingBlock: "3rem",
+              })]}
+            >
               <span
                 mix={[ui.loadingSpinner]}
                 aria-label="loading"
@@ -589,8 +622,22 @@ export const Me = clientEntry(
           )}
 
           {phase === "ready" && account && push && (
-            <section class="space-y-10">
-              <div class="bg-base-100" mix={[ui.card()]}>
+            <section
+              mix={[css({
+                ":where(& > :not(:last-child))": {
+                  marginBlockStart: "0",
+                  marginBlockEnd: "2.5rem",
+                },
+              })]}
+            >
+              <div
+                mix={[
+                  css({
+                    backgroundColor: "var(--color-base-100)",
+                  }),
+                  ui.card(),
+                ]}
+              >
                 <div mix={[ui.cardBody]}>
                   <h2 mix={[ui.cardTitle]}>プロフィール情報</h2>
                   {
@@ -601,28 +648,59 @@ export const Me = clientEntry(
                     組む。
                   */
                   }
-                  <fieldset class="w-full max-w-sm" mix={[ui.fieldset]}>
+                  <fieldset
+                    mix={[
+                      css({
+                        width: "100%",
+                        maxWidth: "24rem",
+                      }),
+                      ui.fieldset,
+                    ]}
+                  >
                     <legend mix={[ui.fieldsetLegend]}>ユーザーID</legend>
                     <input
                       type="text"
                       name="userId"
                       readonly
                       value={account.user.id}
-                      class="w-full font-mono"
-                      mix={[ui.input]}
+                      mix={[
+                        css({
+                          width: "100%",
+                          fontFamily:
+                            'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+                        }),
+                        ui.input,
+                      ]}
                     />
                   </fieldset>
-                  <fieldset class="w-full max-w-sm" mix={[ui.fieldset]}>
+                  <fieldset
+                    mix={[
+                      css({
+                        width: "100%",
+                        maxWidth: "24rem",
+                      }),
+                      ui.fieldset,
+                    ]}
+                  >
                     <legend mix={[ui.fieldsetLegend]}>ニックネーム</legend>
-                    <div class="w-full" mix={[ui.join]}>
+                    <div
+                      mix={[
+                        css({
+                          width: "100%",
+                        }),
+                        ui.join,
+                      ]}
+                    >
                       <input
                         type="text"
                         name="nickname"
                         maxlength={NICKNAME_MAX_LENGTH}
                         placeholder="表示名（未設定）"
                         defaultValue={account.nickname}
-                        class="flex-1"
                         mix={[
+                          css({
+                            flex: "1",
+                          }),
                           ui.input,
                           ref((node) => {
                             nicknameInput = node as HTMLInputElement;
@@ -655,44 +733,151 @@ export const Me = clientEntry(
                 </div>
               </div>
 
-              <div class="bg-base-100" mix={[ui.card()]}>
+              <div
+                mix={[
+                  css({
+                    backgroundColor: "var(--color-base-100)",
+                  }),
+                  ui.card(),
+                ]}
+              >
                 <div mix={[ui.cardBody]}>
-                  <header class="flex items-start justify-between gap-3">
+                  <header
+                    mix={[css({
+                      display: "flex",
+                      alignItems: "flex-start",
+                      justifyContent: "space-between",
+                      gap: "0.75rem",
+                    })]}
+                  >
                     <div>
                       <h2 mix={[ui.cardTitle]}>パスキー</h2>
-                      <p class="text-sm text-base-content/60">
+                      <p
+                        mix={[css({
+                          fontSize: ".875rem",
+                          lineHeight: "1.25rem",
+                          color:
+                            "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                        })]}
+                      >
                         新しいデバイスを登録したり、不要な鍵を削除できます。
                       </p>
                     </div>
                   </header>
-                  <ul class="mt-3 space-y-3">
+                  <ul
+                    mix={[css({
+                      marginTop: "0.75rem",
+                      ":where(& > :not(:last-child))": {
+                        marginBlockStart: "0",
+                        marginBlockEnd: "0.75rem",
+                      },
+                    })]}
+                  >
                     {account.credentials.length === 0 && (
-                      <li class="text-base-content/60 italic">
+                      <li
+                        mix={[css({
+                          color:
+                            "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                          fontStyle: "italic",
+                        })]}
+                      >
                         まだパスキーが登録されていません。
                       </li>
                     )}
                     {account.credentials.map((c) => (
-                      <li class="rounded-box border border-base-300 bg-base-200/40 p-4 space-y-2">
-                        <div class="flex items-baseline gap-3">
-                          <strong class="text-base">
+                      <li
+                        mix={[css({
+                          borderRadius: "var(--radius-box)",
+                          borderStyle: "solid",
+                          borderWidth: "1px",
+                          borderColor: "var(--color-base-300)",
+                          backgroundColor:
+                            "color-mix(in oklab, var(--color-base-200) 40%, transparent)",
+                          padding: "1rem",
+                          ":where(& > :not(:last-child))": {
+                            marginBlockStart: "0",
+                            marginBlockEnd: "0.5rem",
+                          },
+                        })]}
+                      >
+                        <div
+                          mix={[css({
+                            display: "flex",
+                            alignItems: "baseline",
+                            gap: "0.75rem",
+                          })]}
+                        >
+                          <strong
+                            mix={[css({
+                              fontSize: "1rem",
+                              lineHeight: "1.5rem",
+                            })]}
+                          >
                             {c.nickname?.trim() || "名前のないデバイス"}
                           </strong>
                         </div>
-                        <dl class="grid gap-2 text-sm sm:grid-cols-2">
-                          <div class="flex gap-2">
-                            <dt class="text-base-content/60">登録日</dt>
-                            <dd class="font-medium">
+                        <dl
+                          mix={[css({
+                            display: "grid",
+                            gap: "0.5rem",
+                            fontSize: ".875rem",
+                            lineHeight: "1.25rem",
+                            "@media (width >= 40rem)": {
+                              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                            },
+                          })]}
+                        >
+                          <div
+                            mix={[css({
+                              display: "flex",
+                              gap: "0.5rem",
+                            })]}
+                          >
+                            <dt
+                              mix={[css({
+                                color:
+                                  "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                              })]}
+                            >
+                              登録日
+                            </dt>
+                            <dd
+                              mix={[css({
+                                fontWeight: "500",
+                              })]}
+                            >
                               {formatDate(c.createdAt)}
                             </dd>
                           </div>
-                          <div class="flex gap-2">
-                            <dt class="text-base-content/60">最終使用日</dt>
-                            <dd class="font-medium">
+                          <div
+                            mix={[css({
+                              display: "flex",
+                              gap: "0.5rem",
+                            })]}
+                          >
+                            <dt
+                              mix={[css({
+                                color:
+                                  "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                              })]}
+                            >
+                              最終使用日
+                            </dt>
+                            <dd
+                              mix={[css({
+                                fontWeight: "500",
+                              })]}
+                            >
                               {c.updatedAt ? formatDate(c.updatedAt) : "-"}
                             </dd>
                           </div>
                         </dl>
-                        <div class="flex gap-2">
+                        <div
+                          mix={[css({
+                            display: "flex",
+                            gap: "0.5rem",
+                          })]}
+                        >
                           <button
                             type="button"
                             mix={[
@@ -710,8 +895,10 @@ export const Me = clientEntry(
                           </button>
                           <button
                             type="button"
-                            class="text-error"
                             mix={[
+                              css({
+                                color: "var(--color-error)",
+                              }),
                               ui.btn({ variant: "ghost", size: "xs" }),
                               on("click", () => {
                                 void deleteCredential(c.id);
@@ -740,11 +927,25 @@ export const Me = clientEntry(
               </div>
 
               {googleEnabled && (
-                <div class="bg-base-100" mix={[ui.card()]}>
+                <div
+                  mix={[
+                    css({
+                      backgroundColor: "var(--color-base-100)",
+                    }),
+                    ui.card(),
+                  ]}
+                >
                   <div mix={[ui.cardBody]}>
                     <header>
                       <h2 mix={[ui.cardTitle]}>Google</h2>
-                      <p class="text-sm text-base-content/60">
+                      <p
+                        mix={[css({
+                          fontSize: ".875rem",
+                          lineHeight: "1.25rem",
+                          color:
+                            "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                        })]}
+                      >
                         {googleLinked
                           ? "Google アカウントでもサインインできます。"
                           : "Google アカウントを連携すると、Google でもこのアカウントにサインインできます。"}
@@ -755,8 +956,11 @@ export const Me = clientEntry(
                         <button
                           type="button"
                           disabled={busy.google}
-                          class="text-error self-start"
                           mix={[
+                            css({
+                              color: "var(--color-error)",
+                              alignSelf: "flex-start",
+                            }),
                             ui.btn({ variant: "ghost", size: "sm" }),
                             on("click", () => {
                               void unlinkGoogle();
@@ -770,8 +974,10 @@ export const Me = clientEntry(
                         <button
                           type="button"
                           disabled={busy.google || googleLinked === null}
-                          class="self-start"
                           mix={[
+                            css({
+                              alignSelf: "flex-start",
+                            }),
                             ui.btn({ variant: "primary", size: "sm" }),
                             on("click", () => {
                               void linkGoogle();
@@ -785,12 +991,33 @@ export const Me = clientEntry(
                 </div>
               )}
 
-              <div class="bg-base-100" mix={[ui.card()]}>
+              <div
+                mix={[
+                  css({
+                    backgroundColor: "var(--color-base-100)",
+                  }),
+                  ui.card(),
+                ]}
+              >
                 <div mix={[ui.cardBody]}>
-                  <header class="flex items-start justify-between gap-3">
+                  <header
+                    mix={[css({
+                      display: "flex",
+                      alignItems: "flex-start",
+                      justifyContent: "space-between",
+                      gap: "0.75rem",
+                    })]}
+                  >
                     <div>
                       <h2 mix={[ui.cardTitle]}>通知</h2>
-                      <p class="text-sm text-base-content/60">
+                      <p
+                        mix={[css({
+                          fontSize: ".875rem",
+                          lineHeight: "1.25rem",
+                          color:
+                            "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                        })]}
+                      >
                         {pushSummaryText({
                           support: push.support,
                           permission: push.permission,
@@ -799,16 +1026,55 @@ export const Me = clientEntry(
                       </p>
                     </div>
                   </header>
-                  <ul class="mt-3 space-y-3">
+                  <ul
+                    mix={[css({
+                      marginTop: "0.75rem",
+                      ":where(& > :not(:last-child))": {
+                        marginBlockStart: "0",
+                        marginBlockEnd: "0.75rem",
+                      },
+                    })]}
+                  >
                     {push.subscriptions.length === 0 && (
-                      <li class="text-base-content/60 italic">
+                      <li
+                        mix={[css({
+                          color:
+                            "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                          fontStyle: "italic",
+                        })]}
+                      >
                         まだ通知を受け取るデバイスが登録されていません。
                       </li>
                     )}
                     {push.subscriptions.map((s) => (
-                      <li class="rounded-box border border-base-300 bg-base-200/40 p-4 space-y-2">
-                        <div class="flex items-baseline gap-3">
-                          <strong class="text-base">
+                      <li
+                        mix={[css({
+                          borderRadius: "var(--radius-box)",
+                          borderStyle: "solid",
+                          borderWidth: "1px",
+                          borderColor: "var(--color-base-300)",
+                          backgroundColor:
+                            "color-mix(in oklab, var(--color-base-200) 40%, transparent)",
+                          padding: "1rem",
+                          ":where(& > :not(:last-child))": {
+                            marginBlockStart: "0",
+                            marginBlockEnd: "0.5rem",
+                          },
+                        })]}
+                      >
+                        <div
+                          mix={[css({
+                            display: "flex",
+                            alignItems: "baseline",
+                            gap: "0.75rem",
+                          })]}
+                        >
+                          <strong
+                            mix={[css({
+                              fontSize: "1rem",
+                              lineHeight: "1.5rem",
+                            })]}
+                          >
                             {s.metadata?.deviceName?.trim() ||
                               "登録済みデバイス"}
                           </strong>
@@ -820,25 +1086,87 @@ export const Me = clientEntry(
                             </span>
                           )}
                         </div>
-                        <dl class="grid gap-2 text-sm sm:grid-cols-2 mt-1">
-                          <div class="flex gap-2">
-                            <dt class="text-base-content/60">更新日</dt>
-                            <dd class="font-medium">
+                        <dl
+                          mix={[css({
+                            display: "grid",
+                            gap: "0.5rem",
+                            fontSize: ".875rem",
+                            lineHeight: "1.25rem",
+                            "@media (width >= 40rem)": {
+                              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                            },
+                            marginTop: "0.25rem",
+                          })]}
+                        >
+                          <div
+                            mix={[css({
+                              display: "flex",
+                              gap: "0.5rem",
+                            })]}
+                          >
+                            <dt
+                              mix={[css({
+                                color:
+                                  "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                              })]}
+                            >
+                              更新日
+                            </dt>
+                            <dd
+                              mix={[css({
+                                fontWeight: "500",
+                              })]}
+                            >
                               {formatDate(s.updatedAt)}
                             </dd>
                           </div>
-                          <div class="flex gap-2">
-                            <dt class="text-base-content/60">最終通知</dt>
-                            <dd class="font-medium">
+                          <div
+                            mix={[css({
+                              display: "flex",
+                              gap: "0.5rem",
+                            })]}
+                          >
+                            <dt
+                              mix={[css({
+                                color:
+                                  "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                              })]}
+                            >
+                              最終通知
+                            </dt>
+                            <dd
+                              mix={[css({
+                                fontWeight: "500",
+                              })]}
+                            >
                               {s.metadata?.lastSuccessfulSendAt
                                 ? formatDate(s.metadata.lastSuccessfulSendAt)
                                 : "-"}
                             </dd>
                           </div>
                           {s.metadata?.lastError && (
-                            <div class="flex gap-2 sm:col-span-2">
-                              <dt class="text-base-content/60">状態</dt>
-                              <dd class="font-medium">
+                            <div
+                              mix={[css({
+                                display: "flex",
+                                gap: "0.5rem",
+                                "@media (width >= 40rem)": {
+                                  gridColumn: "span 2 / span 2",
+                                },
+                              })]}
+                            >
+                              <dt
+                                mix={[css({
+                                  color:
+                                    "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                                })]}
+                              >
+                                状態
+                              </dt>
+                              <dd
+                                mix={[css({
+                                  fontWeight: "500",
+                                })]}
+                              >
                                 {s.metadata.lastError}
                                 {s.metadata.lastErrorAt
                                   ? ` (${formatDate(s.metadata.lastErrorAt)})`
@@ -847,7 +1175,13 @@ export const Me = clientEntry(
                             </div>
                           )}
                         </dl>
-                        <div class="flex gap-2 mt-2">
+                        <div
+                          mix={[css({
+                            display: "flex",
+                            gap: "0.5rem",
+                            marginTop: "0.5rem",
+                          })]}
+                        >
                           <button
                             type="button"
                             mix={[
@@ -877,8 +1211,10 @@ export const Me = clientEntry(
                           </button>
                           <button
                             type="button"
-                            class="text-error"
                             mix={[
+                              css({
+                                color: "var(--color-error)",
+                              }),
                               ui.btn({ variant: "ghost", size: "xs" }),
                               on("click", () => {
                                 void pushManager?.remove(s.id);
@@ -892,7 +1228,16 @@ export const Me = clientEntry(
                     ))}
                   </ul>
                   {!push.supported && (
-                    <p class="text-sm text-base-content/60 italic mt-3">
+                    <p
+                      mix={[css({
+                        fontSize: ".875rem",
+                        lineHeight: "1.25rem",
+                        color:
+                          "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
+                        fontStyle: "italic",
+                        marginTop: "0.75rem",
+                      })]}
+                    >
                       このブラウザーは Web Push に対応していません。
                     </p>
                   )}
@@ -913,7 +1258,14 @@ export const Me = clientEntry(
                 </div>
               </div>
 
-              <div class="bg-base-100" mix={[ui.card()]}>
+              <div
+                mix={[
+                  css({
+                    backgroundColor: "var(--color-base-100)",
+                  }),
+                  ui.card(),
+                ]}
+              >
                 <div mix={[ui.cardBody]}>
                   <button
                     type="button"
@@ -934,9 +1286,31 @@ export const Me = clientEntry(
 
           {credentialEdit && (
             <div data-open mix={[ui.modal]} role="dialog" aria-modal="true">
-              <div class="space-y-4" mix={[ui.modalBox]}>
-                <h2 class="text-lg font-semibold">パスキーの名前を変更</h2>
-                <label class="w-full">
+              <div
+                mix={[
+                  css({
+                    ":where(& > :not(:last-child))": {
+                      marginBlockStart: "0",
+                      marginBlockEnd: "1rem",
+                    },
+                  }),
+                  ui.modalBox,
+                ]}
+              >
+                <h2
+                  mix={[css({
+                    fontSize: "1.125rem",
+                    lineHeight: "1.75rem",
+                    fontWeight: "600",
+                  })]}
+                >
+                  パスキーの名前を変更
+                </h2>
+                <label
+                  mix={[css({
+                    width: "100%",
+                  })]}
+                >
                   <div mix={[ui.label]}>
                     <span>表示名</span>
                   </div>
@@ -998,9 +1372,31 @@ export const Me = clientEntry(
 
           {pushDeviceEdit && (
             <div data-open mix={[ui.modal]} role="dialog" aria-modal="true">
-              <div class="space-y-4" mix={[ui.modalBox]}>
-                <h2 class="text-lg font-semibold">通知デバイスの名前を変更</h2>
-                <label class="w-full">
+              <div
+                mix={[
+                  css({
+                    ":where(& > :not(:last-child))": {
+                      marginBlockStart: "0",
+                      marginBlockEnd: "1rem",
+                    },
+                  }),
+                  ui.modalBox,
+                ]}
+              >
+                <h2
+                  mix={[css({
+                    fontSize: "1.125rem",
+                    lineHeight: "1.75rem",
+                    fontWeight: "600",
+                  })]}
+                >
+                  通知デバイスの名前を変更
+                </h2>
+                <label
+                  mix={[css({
+                    width: "100%",
+                  })]}
+                >
                   <div mix={[ui.label]}>
                     <span>表示名</span>
                   </div>

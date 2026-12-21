@@ -9,6 +9,7 @@
 
 import {
   clientEntry,
+  css,
   type Handle,
   on,
   type SerializableValue,
@@ -216,13 +217,50 @@ export const Authorize = clientEntry(
     }
 
     return () => (
-      <main class="mx-auto w-full max-w-md p-6 space-y-6">
-        <header class="text-center">
-          <h1 class="text-2xl font-bold">{siteName}</h1>
+      <main
+        mix={[css({
+          marginInline: "auto",
+          width: "100%",
+          maxWidth: "28rem",
+          padding: "1.5rem",
+          ":where(& > :not(:last-child))": {
+            marginBlockStart: "0",
+            marginBlockEnd: "1.5rem",
+          },
+        })]}
+      >
+        <header
+          mix={[css({
+            textAlign: "center",
+          })]}
+        >
+          <h1
+            mix={[css({
+              fontSize: "1.5rem",
+              lineHeight: "2rem",
+              fontWeight: "700",
+            })]}
+          >
+            {siteName}
+          </h1>
         </header>
 
-        <div class="bg-base-100" mix={[ui.card({ border: true })]}>
-          <div class="gap-3" mix={[ui.cardBody]}>
+        <div
+          mix={[
+            css({
+              backgroundColor: "var(--color-base-100)",
+            }),
+            ui.card({ border: true }),
+          ]}
+        >
+          <div
+            mix={[
+              css({
+                gap: "0.75rem",
+              }),
+              ui.cardBody,
+            ]}
+          >
             <div
               role="alert"
               mix={[ui.alert({ kind: status.kind, soft: true })]}
@@ -231,7 +269,14 @@ export const Authorize = clientEntry(
             </div>
 
             {rpOrigin && (
-              <p class="text-sm text-base-content/70">
+              <p
+                mix={[css({
+                  fontSize: ".875rem",
+                  lineHeight: "1.25rem",
+                  color:
+                    "color-mix(in oklab, var(--color-base-content) 70%, transparent)",
+                })]}
+              >
                 {rpOrigin} からのサインインリクエストです。
               </p>
             )}
@@ -251,7 +296,13 @@ export const Authorize = clientEntry(
             )}
 
             {phase === "needs-action" && (
-              <div class="flex flex-col gap-2">
+              <div
+                mix={[css({
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.5rem",
+                })]}
+              >
                 <button
                   type="button"
                   disabled={busy.signin || busy.register || busy.google}
@@ -295,22 +346,39 @@ export const Authorize = clientEntry(
                     </button>
                   )
                   : (
-                    <div class="flex flex-col gap-2">
+                    <div
+                      mix={[css({
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "0.5rem",
+                      })]}
+                    >
                       <input
                         id={REGISTER_INPUT_ID}
                         type="text"
                         placeholder="ニックネーム（任意）"
                         autocomplete="nickname"
-                        class="w-full"
-                        mix={[ui.input]}
+                        mix={[
+                          css({
+                            width: "100%",
+                          }),
+                          ui.input,
+                        ]}
                         disabled={busy.register}
                       />
-                      <div class="flex gap-2">
+                      <div
+                        mix={[css({
+                          display: "flex",
+                          gap: "0.5rem",
+                        })]}
+                      >
                         <button
                           type="button"
                           disabled={busy.signin || busy.register || busy.google}
-                          class="flex-1"
                           mix={[
+                            css({
+                              flex: "1",
+                            }),
                             ui.btn({ variant: "primary" }),
                             on("click", () => {
                               const input = document.getElementById(
@@ -325,8 +393,10 @@ export const Authorize = clientEntry(
                         <button
                           type="button"
                           disabled={busy.register}
-                          class="flex-1"
                           mix={[
+                            css({
+                              flex: "1",
+                            }),
                             ui.btn({ variant: "ghost" }),
                             on("click", () => {
                               registerMode = false;

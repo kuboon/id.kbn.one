@@ -7,7 +7,7 @@
  * `idpOrigin`, so a local server shows URLs that work against it.
  */
 
-import type { Handle, RemixNode } from "@remix-run/component";
+import { css, type Handle, type RemixNode } from "@remix-run/component";
 import * as ui from "../../client/ui/styles.ts";
 
 type DocsProps = {
@@ -15,33 +15,103 @@ type DocsProps = {
 };
 
 const h2 = (id: string, title: string) => (
-  <h2 id={id} class="mt-12 mb-4 scroll-mt-4 text-2xl font-bold">
-    <a href={`#${id}`} class="hover:underline">{title}</a>
+  <h2
+    id={id}
+    mix={[css({
+      marginTop: "3rem",
+      marginBottom: "1rem",
+      scrollMarginTop: "1rem",
+      fontSize: "1.5rem",
+      lineHeight: "2rem",
+      fontWeight: "700",
+    })]}
+  >
+    <a
+      href={`#${id}`}
+      mix={[css({
+        "@media (hover: hover)": {
+          "&:hover": {
+            textDecorationLine: "underline",
+          },
+        },
+      })]}
+    >
+      {title}
+    </a>
   </h2>
 );
 
 const h3 = (title: string) => (
-  <h3 class="mt-8 mb-3 text-lg font-semibold">{title}</h3>
+  <h3
+    mix={[css({
+      marginTop: "2rem",
+      marginBottom: "0.75rem",
+      fontSize: "1.125rem",
+      lineHeight: "1.75rem",
+      fontWeight: "600",
+    })]}
+  >
+    {title}
+  </h3>
 );
 
 const p = (...children: RemixNode[]) => (
-  <p class="my-3 leading-relaxed">{children}</p>
+  <p
+    mix={[css({
+      marginBlock: "0.75rem",
+      lineHeight: "1.625",
+    })]}
+  >
+    {children}
+  </p>
 );
 
 const ul = (...items: RemixNode[]) => (
-  <ul class="my-3 list-disc space-y-1 pl-6 leading-relaxed">
+  <ul
+    mix={[css({
+      marginBlock: "0.75rem",
+      listStyleType: "disc",
+      ":where(& > :not(:last-child))": {
+        marginBlockStart: "0",
+        marginBlockEnd: "0.25rem",
+      },
+      paddingLeft: "1.5rem",
+      lineHeight: "1.625",
+    })]}
+  >
     {items.map((item, i) => <li key={i}>{item}</li>)}
   </ul>
 );
 
 const ol = (...items: RemixNode[]) => (
-  <ol class="my-3 list-decimal space-y-1 pl-6 leading-relaxed">
+  <ol
+    mix={[css({
+      marginBlock: "0.75rem",
+      listStyleType: "decimal",
+      ":where(& > :not(:last-child))": {
+        marginBlockStart: "0",
+        marginBlockEnd: "0.25rem",
+      },
+      paddingLeft: "1.5rem",
+      lineHeight: "1.625",
+    })]}
+  >
     {items.map((item, i) => <li key={i}>{item}</li>)}
   </ol>
 );
 
 const code = (source: string) => (
-  <pre class="my-4 overflow-x-auto rounded-box bg-base-200 p-4 text-sm"><code>{source.trim()}</code></pre>
+  <pre
+    mix={[css({
+      marginBlock: "1rem",
+      overflowX: "auto",
+      borderRadius: "var(--radius-box)",
+      backgroundColor: "var(--color-base-200)",
+      padding: "1rem",
+      fontSize: ".875rem",
+      lineHeight: "1.25rem",
+    })]}
+  ><code>{source.trim()}</code></pre>
 );
 
 const rfc = (n: number) => (
@@ -62,15 +132,54 @@ export function Docs(handle: Handle<DocsProps>) {
   return () => {
     const o = handle.props.idpOrigin;
     return (
-      <main class="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
-        <h1 class="text-3xl font-bold">RP 開発者向けドキュメント</h1>
-        <p class="mt-2 opacity-70">
+      <main
+        mix={[css({
+          marginInline: "auto",
+          width: "100%",
+          maxWidth: "48rem",
+          paddingInline: "1rem",
+          paddingBlock: "2rem",
+          "@media (width >= 40rem)": {
+            paddingInline: "2rem",
+          },
+        })]}
+      >
+        <h1
+          mix={[css({
+            fontSize: "1.875rem",
+            lineHeight: "2.25rem",
+            fontWeight: "700",
+          })]}
+        >
+          RP 開発者向けドキュメント
+        </h1>
+        <p
+          mix={[css({
+            marginTop: "0.5rem",
+            opacity: "0.7",
+          })]}
+        >
           この IdP (<code>{o}</code>) を使うサービス (Relying Party, RP)
           のためのリファレンス。
         </p>
 
-        <nav class="my-6 rounded-box bg-base-200 p-4" aria-label="目次">
-          <ul class="space-y-1">
+        <nav
+          mix={[css({
+            marginBlock: "1.5rem",
+            borderRadius: "var(--radius-box)",
+            backgroundColor: "var(--color-base-200)",
+            padding: "1rem",
+          })]}
+          aria-label="目次"
+        >
+          <ul
+            mix={[css({
+              ":where(& > :not(:last-child))": {
+                marginBlockStart: "0",
+                marginBlockEnd: "0.25rem",
+              },
+            })]}
+          >
             {TOC.map(([id, title]) => (
               <li>
                 <a mix={[ui.link]} href={`#${id}`}>{title}</a>

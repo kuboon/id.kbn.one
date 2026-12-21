@@ -8,7 +8,7 @@
  * runtime boot at `/mod.js`.
  */
 
-import { Frame, type Handle } from "@remix-run/component";
+import { css, Frame, type Handle } from "@remix-run/component";
 import { siteName } from "../config.ts";
 import { routes } from "../routes.ts";
 import * as ui from "../../client/ui/styles.ts";
@@ -45,19 +45,46 @@ export function Document(handle: Handle<DocumentProps>) {
         </style>
         <link rel="stylesheet" href="/style.css" />
       </head>
-      <body class="min-h-screen bg-base-100 text-base-content">
-        <header class="bg-base-200 shadow-sm" mix={[ui.navbar]}>
+      <body
+        mix={[css({
+          minHeight: "100vh",
+          backgroundColor: "var(--color-base-100)",
+          color: "var(--color-base-content)",
+        })]}
+      >
+        <header
+          mix={[
+            css({
+              backgroundColor: "var(--color-base-200)",
+              boxShadow:
+                "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+            }),
+            ui.navbar,
+          ]}
+        >
           <div mix={[ui.navbarStart]}>
             <a
-              class="text-xl"
-              mix={[ui.btn({ variant: "ghost" })]}
+              mix={[
+                css({
+                  fontSize: "1.25rem",
+                  lineHeight: "1.75rem",
+                }),
+                ui.btn({ variant: "ghost" }),
+              ]}
               href={routes.home.href()}
               data-rmx-target="content"
             >
               {siteName}
             </a>
           </div>
-          <nav class="gap-2" mix={[ui.navbarEnd]}>
+          <nav
+            mix={[
+              css({
+                gap: "0.5rem",
+              }),
+              ui.navbarEnd,
+            ]}
+          >
             <a
               mix={[ui.btn({ variant: "ghost", size: "sm" })]}
               href={routes.docs.href()}
@@ -78,23 +105,38 @@ export function Document(handle: Handle<DocumentProps>) {
                   height="12"
                   viewBox="0 0 20 20"
                   fill="currentColor"
-                  class="inline-block opacity-60"
+                  mix={[css({
+                    display: "inline-block",
+                    opacity: "0.6",
+                  })]}
                 >
                   <path d="M5 7l5 5 5-5H5z" />
                 </svg>
               </div>
               <ul
                 tabindex={-1}
-                class="bg-base-300 rounded-box z-10 w-52 p-2 shadow-2xl"
-                mix={[ui.dropdownContentEnd]}
+                mix={[
+                  css({
+                    backgroundColor: "var(--color-base-300)",
+                    borderRadius: "var(--radius-box)",
+                    zIndex: "10",
+                    width: "13rem",
+                    padding: "0.5rem",
+                    boxShadow: "0 25px 50px -12px rgb(0 0 0 / 0.25)",
+                  }),
+                  ui.dropdownContentEnd,
+                ]}
               >
                 {THEMES.map(({ value, label }) => (
                   <li>
                     <input
                       type="radio"
                       name="theme"
-                      class="w-full justify-start"
                       mix={[
+                        css({
+                          width: "100%",
+                          justifyContent: "flex-start",
+                        }),
                         ui.btn({ variant: "ghost", size: "sm", block: true }),
                       ]}
                       aria-label={label}
@@ -111,7 +153,14 @@ export function Document(handle: Handle<DocumentProps>) {
           name="content"
           src={handle.props.initialSrc}
           fallback={
-            <main class="mx-auto w-full max-w-3xl p-8">
+            <main
+              mix={[css({
+                marginInline: "auto",
+                width: "100%",
+                maxWidth: "48rem",
+                padding: "2rem",
+              })]}
+            >
               <p>Loading…</p>
             </main>
           }

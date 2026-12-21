@@ -9,6 +9,7 @@
  *                                    return the redirect back to the client.
  */
 
+import { css } from "@remix-run/component";
 import type { RequestContext } from "@remix-run/fetch-router";
 import { type } from "arktype";
 
@@ -45,7 +46,14 @@ const renderErrorArgs = (
 ): [BodyInit, ResponseInit] => {
   const res = renderPage(
     context,
-    <main class="mx-auto w-full max-w-md p-6">
+    <main
+      mix={[css({
+        marginInline: "auto",
+        width: "100%",
+        maxWidth: "28rem",
+        padding: "1.5rem",
+      })]}
+    >
       <div role="alert" mix={[ui.alert({ kind: "error", soft: true })]}>
         <span>{message}</span>
       </div>

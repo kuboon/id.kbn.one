@@ -18,7 +18,7 @@
  * `view()` somewhere in the tree, and `await ask(...)`.
  */
 
-import { ref } from "@remix-run/component";
+import { css, ref } from "@remix-run/component";
 import * as ui from "../ui/styles.ts";
 
 export interface ConfirmDialogOptions {
@@ -71,7 +71,13 @@ export const createConfirmDialog = (update: () => void) => {
         ]}
       >
         <div mix={[ui.modalBox]}>
-          <p class="whitespace-pre-line">{current.message}</p>
+          <p
+            mix={[css({
+              whiteSpace: "pre-line",
+            })]}
+          >
+            {current.message}
+          </p>
           <form method="dialog" mix={[ui.modalAction]}>
             {/* Focused first, so a stray Enter does not confirm. */}
             <button type="submit" value="cancel" autofocus mix={[ui.btn()]}>

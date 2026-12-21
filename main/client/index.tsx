@@ -11,6 +11,7 @@
 
 import {
   clientEntry,
+  css,
   type Handle,
   on,
   type SerializableValue,
@@ -233,9 +234,31 @@ export const Index = clientEntry(
     }
 
     return () => (
-      <div class="bg-base-100 shadow-sm" mix={[ui.card({ border: true })]}>
-        <div class="gap-4" mix={[ui.cardBody]}>
-          <div class="flex flex-col gap-3">
+      <div
+        mix={[
+          css({
+            backgroundColor: "var(--color-base-100)",
+            boxShadow:
+              "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+          }),
+          ui.card({ border: true }),
+        ]}
+      >
+        <div
+          mix={[
+            css({
+              gap: "1rem",
+            }),
+            ui.cardBody,
+          ]}
+        >
+          <div
+            mix={[css({
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.75rem",
+            })]}
+          >
             <button
               type="button"
               disabled={busy.signin || busy.register || busy.google}
@@ -279,22 +302,39 @@ export const Index = clientEntry(
                 </button>
               )
               : (
-                <div class="flex flex-col gap-2">
+                <div
+                  mix={[css({
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.5rem",
+                  })]}
+                >
                   <input
                     id={REGISTER_INPUT_ID}
                     type="text"
                     placeholder="ニックネーム（任意）"
                     autocomplete="nickname"
-                    class="w-full"
-                    mix={[ui.input]}
+                    mix={[
+                      css({
+                        width: "100%",
+                      }),
+                      ui.input,
+                    ]}
                     disabled={busy.register}
                   />
-                  <div class="flex gap-2">
+                  <div
+                    mix={[css({
+                      display: "flex",
+                      gap: "0.5rem",
+                    })]}
+                  >
                     <button
                       type="button"
                       disabled={busy.signin || busy.register || busy.google}
-                      class="flex-1"
                       mix={[
+                        css({
+                          flex: "1",
+                        }),
                         ui.btn({ variant: "primary" }),
                         on("click", () => {
                           const input = document.getElementById(
@@ -309,8 +349,10 @@ export const Index = clientEntry(
                     <button
                       type="button"
                       disabled={busy.register}
-                      class="flex-1"
                       mix={[
+                        css({
+                          flex: "1",
+                        }),
                         ui.btn({ variant: "ghost" }),
                         on("click", () => {
                           registerMode = false;
