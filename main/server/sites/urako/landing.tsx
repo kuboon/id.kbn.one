@@ -15,11 +15,11 @@ export function UrakoLanding(handle: Handle<LandingProps>) {
       mix={[css({
         marginInline: "auto",
         width: "100%",
-        maxWidth: "28rem",
-        padding: "1.5rem",
+        maxWidth: "var(--container-md)",
+        padding: "calc(var(--spacing) * 6)",
         ":where(& > :not(:last-child))": {
           marginBlockStart: "0",
-          marginBlockEnd: "1.5rem",
+          marginBlockEnd: "calc(var(--spacing) * 6)",
         },
       })]}
     >
@@ -28,15 +28,15 @@ export function UrakoLanding(handle: Handle<LandingProps>) {
           textAlign: "center",
           ":where(& > :not(:last-child))": {
             marginBlockStart: "0",
-            marginBlockEnd: "0.5rem",
+            marginBlockEnd: "calc(var(--spacing) * 2)",
           },
         })]}
       >
         <h1
           mix={[css({
-            fontSize: "1.5rem",
-            lineHeight: "2rem",
-            fontWeight: "700",
+            fontSize: "var(--text-2xl)",
+            lineHeight: "var(--text-2xl--line-height)",
+            fontWeight: "var(--font-weight-bold)",
           })]}
         >
           埼玉県立浦和高等学校同窓会
@@ -60,8 +60,8 @@ export function UrakoLanding(handle: Handle<LandingProps>) {
       <footer
         mix={[css({
           textAlign: "center",
-          fontSize: ".875rem",
-          lineHeight: "1.25rem",
+          fontSize: "var(--text-sm)",
+          lineHeight: "var(--text-sm--line-height)",
           color:
             "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
         })]}

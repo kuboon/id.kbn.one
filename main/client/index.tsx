@@ -238,8 +238,7 @@ export const Index = clientEntry(
         mix={[
           css({
             backgroundColor: "var(--color-base-100)",
-            boxShadow:
-              "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+            boxShadow: "var(--shadow-sm)",
           }),
           ui.card({ border: true }),
         ]}
@@ -247,7 +246,7 @@ export const Index = clientEntry(
         <div
           mix={[
             css({
-              gap: "1rem",
+              gap: "calc(var(--spacing) * 4)",
             }),
             ui.cardBody,
           ]}
@@ -256,7 +255,7 @@ export const Index = clientEntry(
             mix={[css({
               display: "flex",
               flexDirection: "column",
-              gap: "0.75rem",
+              gap: "calc(var(--spacing) * 3)",
             })]}
           >
             <button
@@ -306,7 +305,7 @@ export const Index = clientEntry(
                   mix={[css({
                     display: "flex",
                     flexDirection: "column",
-                    gap: "0.5rem",
+                    gap: "calc(var(--spacing) * 2)",
                   })]}
                 >
                   <input
@@ -325,7 +324,7 @@ export const Index = clientEntry(
                   <div
                     mix={[css({
                       display: "flex",
-                      gap: "0.5rem",
+                      gap: "calc(var(--spacing) * 2)",
                     })]}
                   >
                     <button

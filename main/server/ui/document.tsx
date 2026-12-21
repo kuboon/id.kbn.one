@@ -56,8 +56,7 @@ export function Document(handle: Handle<DocumentProps>) {
           mix={[
             css({
               backgroundColor: "var(--color-base-200)",
-              boxShadow:
-                "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+              boxShadow: "var(--shadow-sm)",
             }),
             ui.navbar,
           ]}
@@ -66,8 +65,8 @@ export function Document(handle: Handle<DocumentProps>) {
             <a
               mix={[
                 css({
-                  fontSize: "1.25rem",
-                  lineHeight: "1.75rem",
+                  fontSize: "var(--text-xl)",
+                  lineHeight: "var(--text-xl--line-height)",
                 }),
                 ui.btn({ variant: "ghost" }),
               ]}
@@ -80,7 +79,7 @@ export function Document(handle: Handle<DocumentProps>) {
           <nav
             mix={[
               css({
-                gap: "0.5rem",
+                gap: "calc(var(--spacing) * 2)",
               }),
               ui.navbarEnd,
             ]}
@@ -120,9 +119,9 @@ export function Document(handle: Handle<DocumentProps>) {
                     backgroundColor: "var(--color-base-300)",
                     borderRadius: "var(--radius-box)",
                     zIndex: "10",
-                    width: "13rem",
-                    padding: "0.5rem",
-                    boxShadow: "0 25px 50px -12px rgb(0 0 0 / 0.25)",
+                    width: "calc(var(--spacing) * 52)",
+                    padding: "calc(var(--spacing) * 2)",
+                    boxShadow: "var(--shadow-2xl)",
                   }),
                   ui.dropdownContentEnd,
                 ]}
@@ -157,8 +156,8 @@ export function Document(handle: Handle<DocumentProps>) {
               mix={[css({
                 marginInline: "auto",
                 width: "100%",
-                maxWidth: "48rem",
-                padding: "2rem",
+                maxWidth: "var(--container-3xl)",
+                padding: "calc(var(--spacing) * 8)",
               })]}
             >
               <p>Loading…</p>

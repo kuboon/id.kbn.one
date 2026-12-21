@@ -50,8 +50,8 @@ const renderErrorArgs = (
       mix={[css({
         marginInline: "auto",
         width: "100%",
-        maxWidth: "28rem",
-        padding: "1.5rem",
+        maxWidth: "var(--container-md)",
+        padding: "calc(var(--spacing) * 6)",
       })]}
     >
       <div role="alert" mix={[ui.alert({ kind: "error", soft: true })]}>

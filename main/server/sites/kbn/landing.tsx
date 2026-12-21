@@ -12,11 +12,11 @@ export function KbnLanding(handle: Handle<LandingProps>) {
       mix={[css({
         marginInline: "auto",
         width: "100%",
-        maxWidth: "28rem",
-        padding: "1.5rem",
+        maxWidth: "var(--container-md)",
+        padding: "calc(var(--spacing) * 6)",
         ":where(& > :not(:last-child))": {
           marginBlockStart: "0",
-          marginBlockEnd: "1.5rem",
+          marginBlockEnd: "calc(var(--spacing) * 6)",
         },
       })]}
     >
@@ -27,9 +27,9 @@ export function KbnLanding(handle: Handle<LandingProps>) {
       >
         <h1
           mix={[css({
-            fontSize: "1.875rem",
-            lineHeight: "2.25rem",
-            fontWeight: "700",
+            fontSize: "var(--text-3xl)",
+            lineHeight: "var(--text-3xl--line-height)",
+            fontWeight: "var(--font-weight-bold)",
           })]}
         >
           kbn.one ID

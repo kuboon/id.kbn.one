@@ -542,11 +542,11 @@ export const Me = clientEntry(
           mix={[css({
             marginInline: "auto",
             width: "100%",
-            maxWidth: "48rem",
-            padding: "1.5rem",
+            maxWidth: "var(--container-3xl)",
+            padding: "calc(var(--spacing) * 6)",
             ":where(& > :not(:last-child))": {
               marginBlockStart: "0",
-              marginBlockEnd: "2.5rem",
+              marginBlockEnd: "calc(var(--spacing) * 10)",
             },
           })]}
         >
@@ -555,14 +555,14 @@ export const Me = clientEntry(
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: "0.75rem",
+              gap: "calc(var(--spacing) * 3)",
             })]}
           >
             <h1
               mix={[css({
-                fontSize: "1.5rem",
-                lineHeight: "2rem",
-                fontWeight: "700",
+                fontSize: "var(--text-2xl)",
+                lineHeight: "var(--text-2xl--line-height)",
+                fontWeight: "var(--font-weight-bold)",
               })]}
             >
               アカウント
@@ -604,7 +604,7 @@ export const Me = clientEntry(
               mix={[css({
                 display: "flex",
                 justifyContent: "center",
-                paddingBlock: "3rem",
+                paddingBlock: "calc(var(--spacing) * 12)",
               })]}
             >
               <span
@@ -626,7 +626,7 @@ export const Me = clientEntry(
               mix={[css({
                 ":where(& > :not(:last-child))": {
                   marginBlockStart: "0",
-                  marginBlockEnd: "2.5rem",
+                  marginBlockEnd: "calc(var(--spacing) * 10)",
                 },
               })]}
             >
@@ -652,7 +652,7 @@ export const Me = clientEntry(
                     mix={[
                       css({
                         width: "100%",
-                        maxWidth: "24rem",
+                        maxWidth: "var(--container-sm)",
                       }),
                       ui.fieldset,
                     ]}
@@ -666,8 +666,7 @@ export const Me = clientEntry(
                       mix={[
                         css({
                           width: "100%",
-                          fontFamily:
-                            'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+                          fontFamily: "var(--font-mono)",
                         }),
                         ui.input,
                       ]}
@@ -677,7 +676,7 @@ export const Me = clientEntry(
                     mix={[
                       css({
                         width: "100%",
-                        maxWidth: "24rem",
+                        maxWidth: "var(--container-sm)",
                       }),
                       ui.fieldset,
                     ]}
@@ -747,15 +746,15 @@ export const Me = clientEntry(
                       display: "flex",
                       alignItems: "flex-start",
                       justifyContent: "space-between",
-                      gap: "0.75rem",
+                      gap: "calc(var(--spacing) * 3)",
                     })]}
                   >
                     <div>
                       <h2 mix={[ui.cardTitle]}>パスキー</h2>
                       <p
                         mix={[css({
-                          fontSize: ".875rem",
-                          lineHeight: "1.25rem",
+                          fontSize: "var(--text-sm)",
+                          lineHeight: "var(--text-sm--line-height)",
                           color:
                             "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
                         })]}
@@ -766,10 +765,10 @@ export const Me = clientEntry(
                   </header>
                   <ul
                     mix={[css({
-                      marginTop: "0.75rem",
+                      marginTop: "calc(var(--spacing) * 3)",
                       ":where(& > :not(:last-child))": {
                         marginBlockStart: "0",
-                        marginBlockEnd: "0.75rem",
+                        marginBlockEnd: "calc(var(--spacing) * 3)",
                       },
                     })]}
                   >
@@ -793,10 +792,10 @@ export const Me = clientEntry(
                           borderColor: "var(--color-base-300)",
                           backgroundColor:
                             "color-mix(in oklab, var(--color-base-200) 40%, transparent)",
-                          padding: "1rem",
+                          padding: "calc(var(--spacing) * 4)",
                           ":where(& > :not(:last-child))": {
                             marginBlockStart: "0",
-                            marginBlockEnd: "0.5rem",
+                            marginBlockEnd: "calc(var(--spacing) * 2)",
                           },
                         })]}
                       >
@@ -804,13 +803,13 @@ export const Me = clientEntry(
                           mix={[css({
                             display: "flex",
                             alignItems: "baseline",
-                            gap: "0.75rem",
+                            gap: "calc(var(--spacing) * 3)",
                           })]}
                         >
                           <strong
                             mix={[css({
-                              fontSize: "1rem",
-                              lineHeight: "1.5rem",
+                              fontSize: "var(--text-base)",
+                              lineHeight: "var(--text-base--line-height)",
                             })]}
                           >
                             {c.nickname?.trim() || "名前のないデバイス"}
@@ -819,9 +818,9 @@ export const Me = clientEntry(
                         <dl
                           mix={[css({
                             display: "grid",
-                            gap: "0.5rem",
-                            fontSize: ".875rem",
-                            lineHeight: "1.25rem",
+                            gap: "calc(var(--spacing) * 2)",
+                            fontSize: "var(--text-sm)",
+                            lineHeight: "var(--text-sm--line-height)",
                             "@media (width >= 40rem)": {
                               gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
                             },
@@ -830,7 +829,7 @@ export const Me = clientEntry(
                           <div
                             mix={[css({
                               display: "flex",
-                              gap: "0.5rem",
+                              gap: "calc(var(--spacing) * 2)",
                             })]}
                           >
                             <dt
@@ -843,7 +842,7 @@ export const Me = clientEntry(
                             </dt>
                             <dd
                               mix={[css({
-                                fontWeight: "500",
+                                fontWeight: "var(--font-weight-medium)",
                               })]}
                             >
                               {formatDate(c.createdAt)}
@@ -852,7 +851,7 @@ export const Me = clientEntry(
                           <div
                             mix={[css({
                               display: "flex",
-                              gap: "0.5rem",
+                              gap: "calc(var(--spacing) * 2)",
                             })]}
                           >
                             <dt
@@ -865,7 +864,7 @@ export const Me = clientEntry(
                             </dt>
                             <dd
                               mix={[css({
-                                fontWeight: "500",
+                                fontWeight: "var(--font-weight-medium)",
                               })]}
                             >
                               {c.updatedAt ? formatDate(c.updatedAt) : "-"}
@@ -875,7 +874,7 @@ export const Me = clientEntry(
                         <div
                           mix={[css({
                             display: "flex",
-                            gap: "0.5rem",
+                            gap: "calc(var(--spacing) * 2)",
                           })]}
                         >
                           <button
@@ -940,8 +939,8 @@ export const Me = clientEntry(
                       <h2 mix={[ui.cardTitle]}>Google</h2>
                       <p
                         mix={[css({
-                          fontSize: ".875rem",
-                          lineHeight: "1.25rem",
+                          fontSize: "var(--text-sm)",
+                          lineHeight: "var(--text-sm--line-height)",
                           color:
                             "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
                         })]}
@@ -1005,15 +1004,15 @@ export const Me = clientEntry(
                       display: "flex",
                       alignItems: "flex-start",
                       justifyContent: "space-between",
-                      gap: "0.75rem",
+                      gap: "calc(var(--spacing) * 3)",
                     })]}
                   >
                     <div>
                       <h2 mix={[ui.cardTitle]}>通知</h2>
                       <p
                         mix={[css({
-                          fontSize: ".875rem",
-                          lineHeight: "1.25rem",
+                          fontSize: "var(--text-sm)",
+                          lineHeight: "var(--text-sm--line-height)",
                           color:
                             "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
                         })]}
@@ -1028,10 +1027,10 @@ export const Me = clientEntry(
                   </header>
                   <ul
                     mix={[css({
-                      marginTop: "0.75rem",
+                      marginTop: "calc(var(--spacing) * 3)",
                       ":where(& > :not(:last-child))": {
                         marginBlockStart: "0",
-                        marginBlockEnd: "0.75rem",
+                        marginBlockEnd: "calc(var(--spacing) * 3)",
                       },
                     })]}
                   >
@@ -1055,10 +1054,10 @@ export const Me = clientEntry(
                           borderColor: "var(--color-base-300)",
                           backgroundColor:
                             "color-mix(in oklab, var(--color-base-200) 40%, transparent)",
-                          padding: "1rem",
+                          padding: "calc(var(--spacing) * 4)",
                           ":where(& > :not(:last-child))": {
                             marginBlockStart: "0",
-                            marginBlockEnd: "0.5rem",
+                            marginBlockEnd: "calc(var(--spacing) * 2)",
                           },
                         })]}
                       >
@@ -1066,13 +1065,13 @@ export const Me = clientEntry(
                           mix={[css({
                             display: "flex",
                             alignItems: "baseline",
-                            gap: "0.75rem",
+                            gap: "calc(var(--spacing) * 3)",
                           })]}
                         >
                           <strong
                             mix={[css({
-                              fontSize: "1rem",
-                              lineHeight: "1.5rem",
+                              fontSize: "var(--text-base)",
+                              lineHeight: "var(--text-base--line-height)",
                             })]}
                           >
                             {s.metadata?.deviceName?.trim() ||
@@ -1089,19 +1088,19 @@ export const Me = clientEntry(
                         <dl
                           mix={[css({
                             display: "grid",
-                            gap: "0.5rem",
-                            fontSize: ".875rem",
-                            lineHeight: "1.25rem",
+                            gap: "calc(var(--spacing) * 2)",
+                            fontSize: "var(--text-sm)",
+                            lineHeight: "var(--text-sm--line-height)",
                             "@media (width >= 40rem)": {
                               gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
                             },
-                            marginTop: "0.25rem",
+                            marginTop: "calc(var(--spacing) * 1)",
                           })]}
                         >
                           <div
                             mix={[css({
                               display: "flex",
-                              gap: "0.5rem",
+                              gap: "calc(var(--spacing) * 2)",
                             })]}
                           >
                             <dt
@@ -1114,7 +1113,7 @@ export const Me = clientEntry(
                             </dt>
                             <dd
                               mix={[css({
-                                fontWeight: "500",
+                                fontWeight: "var(--font-weight-medium)",
                               })]}
                             >
                               {formatDate(s.updatedAt)}
@@ -1123,7 +1122,7 @@ export const Me = clientEntry(
                           <div
                             mix={[css({
                               display: "flex",
-                              gap: "0.5rem",
+                              gap: "calc(var(--spacing) * 2)",
                             })]}
                           >
                             <dt
@@ -1136,7 +1135,7 @@ export const Me = clientEntry(
                             </dt>
                             <dd
                               mix={[css({
-                                fontWeight: "500",
+                                fontWeight: "var(--font-weight-medium)",
                               })]}
                             >
                               {s.metadata?.lastSuccessfulSendAt
@@ -1148,7 +1147,7 @@ export const Me = clientEntry(
                             <div
                               mix={[css({
                                 display: "flex",
-                                gap: "0.5rem",
+                                gap: "calc(var(--spacing) * 2)",
                                 "@media (width >= 40rem)": {
                                   gridColumn: "span 2 / span 2",
                                 },
@@ -1164,7 +1163,7 @@ export const Me = clientEntry(
                               </dt>
                               <dd
                                 mix={[css({
-                                  fontWeight: "500",
+                                  fontWeight: "var(--font-weight-medium)",
                                 })]}
                               >
                                 {s.metadata.lastError}
@@ -1178,8 +1177,8 @@ export const Me = clientEntry(
                         <div
                           mix={[css({
                             display: "flex",
-                            gap: "0.5rem",
-                            marginTop: "0.5rem",
+                            gap: "calc(var(--spacing) * 2)",
+                            marginTop: "calc(var(--spacing) * 2)",
                           })]}
                         >
                           <button
@@ -1230,12 +1229,12 @@ export const Me = clientEntry(
                   {!push.supported && (
                     <p
                       mix={[css({
-                        fontSize: ".875rem",
-                        lineHeight: "1.25rem",
+                        fontSize: "var(--text-sm)",
+                        lineHeight: "var(--text-sm--line-height)",
                         color:
                           "color-mix(in oklab, var(--color-base-content) 60%, transparent)",
                         fontStyle: "italic",
-                        marginTop: "0.75rem",
+                        marginTop: "calc(var(--spacing) * 3)",
                       })]}
                     >
                       このブラウザーは Web Push に対応していません。
@@ -1291,7 +1290,7 @@ export const Me = clientEntry(
                   css({
                     ":where(& > :not(:last-child))": {
                       marginBlockStart: "0",
-                      marginBlockEnd: "1rem",
+                      marginBlockEnd: "calc(var(--spacing) * 4)",
                     },
                   }),
                   ui.modalBox,
@@ -1299,9 +1298,9 @@ export const Me = clientEntry(
               >
                 <h2
                   mix={[css({
-                    fontSize: "1.125rem",
-                    lineHeight: "1.75rem",
-                    fontWeight: "600",
+                    fontSize: "var(--text-lg)",
+                    lineHeight: "var(--text-lg--line-height)",
+                    fontWeight: "var(--font-weight-semibold)",
                   })]}
                 >
                   パスキーの名前を変更
@@ -1377,7 +1376,7 @@ export const Me = clientEntry(
                   css({
                     ":where(& > :not(:last-child))": {
                       marginBlockStart: "0",
-                      marginBlockEnd: "1rem",
+                      marginBlockEnd: "calc(var(--spacing) * 4)",
                     },
                   }),
                   ui.modalBox,
@@ -1385,9 +1384,9 @@ export const Me = clientEntry(
               >
                 <h2
                   mix={[css({
-                    fontSize: "1.125rem",
-                    lineHeight: "1.75rem",
-                    fontWeight: "600",
+                    fontSize: "var(--text-lg)",
+                    lineHeight: "var(--text-lg--line-height)",
+                    fontWeight: "var(--font-weight-semibold)",
                   })]}
                 >
                   通知デバイスの名前を変更

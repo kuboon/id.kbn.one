@@ -7,10 +7,49 @@
  *   the `--fx-noise` texture the parts use.
  *
  * Everything else is `css()` from `@remix-run/component`, in its `rmx`
- * layer, which this order puts above the reset. The theme variables are
+ * layer, which this order puts above the reset and the tokens. The theme variables are
  * inlined by the server (main/client/ui/themes/).
  */
-@layer base, rmx;
+@layer theme, base, rmx;
+
+/*
+ * Design tokens, as in Tailwind v4's theme: the parts' spacing is
+ * `calc(var(--spacing) * n)`, so changing `--spacing` rescales every gap,
+ * padding and margin at once. The same goes for the type scale.
+ */
+@layer theme {
+  :root {
+    --spacing: 0.25rem;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji",
+      "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+      "Liberation Mono", "Courier New", monospace;
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+    --container-sm: 24rem;
+    --container-md: 28rem;
+    --container-3xl: 48rem;
+    --text-sm: 0.875rem;
+    --text-sm--line-height: calc(1.25 / 0.875);
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+    --text-lg: 1.125rem;
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --text-xl: 1.25rem;
+    --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl: 1.875rem;
+    --text-3xl--line-height: calc(2.25 / 1.875);
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --leading-relaxed: 1.625;
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  }
+}
 
 @layer base {
   *,

@@ -221,11 +221,11 @@ export const Authorize = clientEntry(
         mix={[css({
           marginInline: "auto",
           width: "100%",
-          maxWidth: "28rem",
-          padding: "1.5rem",
+          maxWidth: "var(--container-md)",
+          padding: "calc(var(--spacing) * 6)",
           ":where(& > :not(:last-child))": {
             marginBlockStart: "0",
-            marginBlockEnd: "1.5rem",
+            marginBlockEnd: "calc(var(--spacing) * 6)",
           },
         })]}
       >
@@ -236,9 +236,9 @@ export const Authorize = clientEntry(
         >
           <h1
             mix={[css({
-              fontSize: "1.5rem",
-              lineHeight: "2rem",
-              fontWeight: "700",
+              fontSize: "var(--text-2xl)",
+              lineHeight: "var(--text-2xl--line-height)",
+              fontWeight: "var(--font-weight-bold)",
             })]}
           >
             {siteName}
@@ -256,7 +256,7 @@ export const Authorize = clientEntry(
           <div
             mix={[
               css({
-                gap: "0.75rem",
+                gap: "calc(var(--spacing) * 3)",
               }),
               ui.cardBody,
             ]}
@@ -271,8 +271,8 @@ export const Authorize = clientEntry(
             {rpOrigin && (
               <p
                 mix={[css({
-                  fontSize: ".875rem",
-                  lineHeight: "1.25rem",
+                  fontSize: "var(--text-sm)",
+                  lineHeight: "var(--text-sm--line-height)",
                   color:
                     "color-mix(in oklab, var(--color-base-content) 70%, transparent)",
                 })]}
@@ -300,7 +300,7 @@ export const Authorize = clientEntry(
                 mix={[css({
                   display: "flex",
                   flexDirection: "column",
-                  gap: "0.5rem",
+                  gap: "calc(var(--spacing) * 2)",
                 })]}
               >
                 <button
@@ -350,7 +350,7 @@ export const Authorize = clientEntry(
                       mix={[css({
                         display: "flex",
                         flexDirection: "column",
-                        gap: "0.5rem",
+                        gap: "calc(var(--spacing) * 2)",
                       })]}
                     >
                       <input
@@ -369,7 +369,7 @@ export const Authorize = clientEntry(
                       <div
                         mix={[css({
                           display: "flex",
-                          gap: "0.5rem",
+                          gap: "calc(var(--spacing) * 2)",
                         })]}
                       >
                         <button
