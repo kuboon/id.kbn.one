@@ -41,6 +41,7 @@ export function Document(handle: Handle<DocumentProps>) {
         <link rel="icon" href="data:image/png;base64,iVBORw0KGgo=" />
         <link rel="manifest" href="/manifest.json" />
         <script async type="module" src="/mod.js"></script>
+        <link rel="stylesheet" href="/themes.css" />
         <link rel="stylesheet" href="/style.css" />
       </head>
       <body class="min-h-screen bg-base-100 text-base-content">

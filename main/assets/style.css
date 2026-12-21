@@ -7,17 +7,9 @@
 
 @import "tailwindcss/index.css";
 
+/* Themes live in themes.css as plain CSS, served beside this file. */
 @plugin "daisyui" {
-  themes:
-    light --default,
-    dark --prefersdark,
-    cupcake,
-    synthwave,
-    retro,
-    dracula,
-    business,
-    nord,
-    lofi;
+  themes: false;
 }
 
 :root {
