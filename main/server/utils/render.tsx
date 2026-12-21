@@ -18,6 +18,7 @@ import type { RequestContext, Router } from "@remix-run/fetch-router";
 import { createHtmlResponse } from "@remix-run/response/html";
 
 import { Document } from "../ui/document.tsx";
+import { themeFromCookie } from "../../client/ui/themes/mod.ts";
 
 export const FRAME_HEADER = "x-remix-frame";
 export const TARGET_HEADER = "x-remix-target";
@@ -51,23 +52,28 @@ export function renderShell(
   const url = new URL(request.url);
   const initialSrc = url.pathname + url.search;
 
-  const stream = renderToStream(<Document initialSrc={initialSrc} />, {
-    frameSrc: request.url,
-    resolveFrame: async (src, target, frameContext) => {
-      // For the initial render we already have the fragment — short-circuit
-      // to avoid the recursive router fetch.
-      if (fragment && src === request.url && target === "content") {
-        return renderToStream(fragment);
-      }
-      return await resolveFrameViaRouter(
-        router,
-        request,
-        src,
-        target,
-        frameContext,
-      );
+  const theme = themeFromCookie(request.headers.get("cookie"));
+
+  const stream = renderToStream(
+    <Document initialSrc={initialSrc} theme={theme} />,
+    {
+      frameSrc: request.url,
+      resolveFrame: async (src, target, frameContext) => {
+        // For the initial render we already have the fragment — short-circuit
+        // to avoid the recursive router fetch.
+        if (fragment && src === request.url && target === "content") {
+          return renderToStream(fragment);
+        }
+        return await resolveFrameViaRouter(
+          router,
+          request,
+          src,
+          target,
+          frameContext,
+        );
+      },
     },
-  });
+  );
   return createHtmlResponse(stream);
 }
 

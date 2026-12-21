@@ -12,23 +12,18 @@ import { Frame, type Handle } from "@remix-run/component";
 import { siteName } from "../config.ts";
 import { routes } from "../routes.ts";
 import * as ui from "../../client/ui/styles.ts";
+import {
+  THEME_STYLE_ID,
+  type ThemeName,
+  THEMES,
+} from "../../client/ui/themes/mod.ts";
+import { serverThemeCss } from "./theme.ts";
 
 type DocumentProps = {
   initialSrc: string;
+  /** The theme from the `theme` cookie; its CSS is inlined in `<head>`. */
+  theme: ThemeName;
 };
-
-const THEMES = [
-  { value: "default", label: "Default" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "cupcake", label: "Cupcake" },
-  { value: "synthwave", label: "Synthwave" },
-  { value: "retro", label: "Retro" },
-  { value: "dracula", label: "Dracula" },
-  { value: "business", label: "Business" },
-  { value: "nord", label: "Nord" },
-  { value: "lofi", label: "Lo-Fi" },
-] as const;
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => (
@@ -44,7 +39,10 @@ export function Document(handle: Handle<DocumentProps>) {
         <link rel="icon" href="data:image/png;base64,iVBORw0KGgo=" />
         <link rel="manifest" href="/manifest.json" />
         <script async type="module" src="/mod.js"></script>
-        <link rel="stylesheet" href="/themes.css" />
+        {/* Swapped by mod.ts when the theme menu changes it. */}
+        <style id={THEME_STYLE_ID}>
+          {serverThemeCss(handle.props.theme)}
+        </style>
         <link rel="stylesheet" href="/style.css" />
       </head>
       <body class="min-h-screen bg-base-100 text-base-content">
@@ -94,13 +92,14 @@ export function Document(handle: Handle<DocumentProps>) {
                   <li>
                     <input
                       type="radio"
-                      name="theme-dropdown"
-                      class="theme-controller w-full justify-start"
+                      name="theme"
+                      class="w-full justify-start"
                       mix={[
                         ui.btn({ variant: "ghost", size: "sm", block: true }),
                       ]}
                       aria-label={label}
                       value={value}
+                      checked={value === handle.props.theme}
                     />
                   </li>
                 ))}
