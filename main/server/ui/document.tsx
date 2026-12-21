@@ -11,6 +11,7 @@
 import { Frame, type Handle } from "@remix-run/component";
 import { siteName } from "../config.ts";
 import { routes } from "../routes.ts";
+import * as ui from "../../client/ui/styles.ts";
 
 type DocumentProps = {
   initialSrc: string;
@@ -43,29 +44,30 @@ export function Document(handle: Handle<DocumentProps>) {
         <link rel="stylesheet" href="/style.css" />
       </head>
       <body class="min-h-screen bg-base-100 text-base-content">
-        <header class="navbar bg-base-200 shadow-sm">
-          <div class="navbar-start">
+        <header class="bg-base-200 shadow-sm" mix={[ui.navbar]}>
+          <div mix={[ui.navbarStart]}>
             <a
-              class="btn btn-ghost text-xl"
+              class="text-xl"
+              mix={[ui.btn({ variant: "ghost" })]}
               href={routes.home.href()}
               data-rmx-target="content"
             >
               {siteName}
             </a>
           </div>
-          <nav class="navbar-end gap-2">
+          <nav class="gap-2" mix={[ui.navbarEnd]}>
             <a
-              class="btn btn-ghost btn-sm"
+              mix={[ui.btn({ variant: "ghost", size: "sm" })]}
               href={routes.docs.href()}
               data-rmx-target="content"
             >
               Docs
             </a>
-            <div class="dropdown dropdown-end">
+            <div mix={[ui.dropdown]}>
               <div
                 tabindex={0}
                 role="button"
-                class="btn btn-ghost btn-sm"
+                mix={[ui.btn({ variant: "ghost", size: "sm" })]}
                 aria-label="Theme"
               >
                 Theme
@@ -81,14 +83,18 @@ export function Document(handle: Handle<DocumentProps>) {
               </div>
               <ul
                 tabindex={-1}
-                class="dropdown-content bg-base-300 rounded-box z-10 w-52 p-2 shadow-2xl"
+                class="bg-base-300 rounded-box z-10 w-52 p-2 shadow-2xl"
+                mix={[ui.dropdownContentEnd]}
               >
                 {THEMES.map(({ value, label }) => (
                   <li>
                     <input
                       type="radio"
                       name="theme-dropdown"
-                      class="theme-controller w-full btn btn-sm btn-block btn-ghost justify-start"
+                      class="theme-controller w-full justify-start"
+                      mix={[
+                        ui.btn({ variant: "ghost", size: "sm", block: true }),
+                      ]}
                       aria-label={label}
                       value={value}
                     />

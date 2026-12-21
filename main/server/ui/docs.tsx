@@ -8,6 +8,7 @@
  */
 
 import type { Handle, RemixNode } from "@remix-run/component";
+import * as ui from "../../client/ui/styles.ts";
 
 type DocsProps = {
   idpOrigin: string;
@@ -44,7 +45,7 @@ const code = (source: string) => (
 );
 
 const rfc = (n: number) => (
-  <a class="link" href={`https://www.rfc-editor.org/rfc/rfc${n}`}>RFC {n}</a>
+  <a mix={[ui.link]} href={`https://www.rfc-editor.org/rfc/rfc${n}`}>RFC {n}</a>
 );
 
 const TOC = [
@@ -72,7 +73,7 @@ export function Docs(handle: Handle<DocsProps>) {
           <ul class="space-y-1">
             {TOC.map(([id, title]) => (
               <li>
-                <a class="link" href={`#${id}`}>{title}</a>
+                <a mix={[ui.link]} href={`#${id}`}>{title}</a>
               </li>
             ))}
           </ul>
@@ -135,7 +136,7 @@ if (!session) rp.signIn(); // IdP へ遷移し、サインイン後にこのペ�
           </>,
           <>
             <code>sendFeedback({"{ kind, message, pageUrl? }"})</code> —{" "}
-            <a class="link" href="#feedback">フィードバック</a>を送る
+            <a mix={[ui.link]} href="#feedback">フィードバック</a>を送る
           </>,
           <>
             <code>fetchDpop</code>{" "}
@@ -349,7 +350,7 @@ const res = await fetch("${o}/rp/notifications", {
           <code>notification.badgeCount</code>,
           " (任意、0 以上の整数) を付けると、Service Worker が ",
           <a
-            class="link"
+            mix={[ui.link]}
             href="https://developer.mozilla.org/docs/Web/API/Badging_API"
           >
             App Badging API

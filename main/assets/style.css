@@ -1,3 +1,10 @@
+/*
+ * Cascade layer order. The `css()` styles of `@remix-run/component` go in
+ * `rmx`: above Tailwind's base (preflight), so they style a bare <button>,
+ * and below its utilities, so a utility class can still adjust a part.
+ */
+@layer properties, theme, base, rmx, components, utilities;
+
 @import "tailwindcss/index.css";
 
 @plugin "daisyui" {
