@@ -8,27 +8,23 @@
  * runtime boot at `/mod.js`.
  */
 
-import { Frame, type Handle } from "@remix-run/component";
+import { css, Frame, type Handle } from "@remix-run/component";
+import * as tw from "../../client/ui/tw.ts";
 import { siteName } from "../config.ts";
 import { routes } from "../routes.ts";
 import * as ui from "../../client/ui/styles.ts";
+import {
+  THEME_STYLE_ID,
+  type ThemeName,
+  THEMES,
+} from "../../client/ui/themes/mod.ts";
+import { serverThemeCss } from "./theme.ts";
 
 type DocumentProps = {
   initialSrc: string;
+  /** The theme from the `theme` cookie; its CSS is inlined in `<head>`. */
+  theme: ThemeName;
 };
-
-const THEMES = [
-  { value: "default", label: "Default" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-  { value: "cupcake", label: "Cupcake" },
-  { value: "synthwave", label: "Synthwave" },
-  { value: "retro", label: "Retro" },
-  { value: "dracula", label: "Dracula" },
-  { value: "business", label: "Business" },
-  { value: "nord", label: "Nord" },
-  { value: "lofi", label: "Lo-Fi" },
-] as const;
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => (
@@ -44,22 +40,50 @@ export function Document(handle: Handle<DocumentProps>) {
         <link rel="icon" href="data:image/png;base64,iVBORw0KGgo=" />
         <link rel="manifest" href="/manifest.json" />
         <script async type="module" src="/mod.js"></script>
-        <link rel="stylesheet" href="/themes.css" />
+        {/* Swapped by mod.ts when the theme menu changes it. */}
+        <style id={THEME_STYLE_ID}>
+          {serverThemeCss(handle.props.theme)}
+        </style>
         <link rel="stylesheet" href="/style.css" />
       </head>
-      <body class="min-h-screen bg-base-100 text-base-content">
-        <header class="bg-base-200 shadow-sm" mix={[ui.navbar]}>
+      <body
+        mix={[css({
+          minHeight: "100vh",
+          backgroundColor: tw.color("base-100"),
+          color: tw.color("base-content"),
+        })]}
+      >
+        <header
+          mix={[
+            css({
+              backgroundColor: tw.color("base-200"),
+              boxShadow: tw.shadow.sm,
+            }),
+            ui.navbar,
+          ]}
+        >
           <div mix={[ui.navbarStart]}>
             <a
-              class="text-xl"
-              mix={[ui.btn({ variant: "ghost" })]}
+              mix={[
+                css({
+                  ...tw.text("xl"),
+                }),
+                ui.btn({ variant: "ghost" }),
+              ]}
               href={routes.home.href()}
               data-rmx-target="content"
             >
               {siteName}
             </a>
           </div>
-          <nav class="gap-2" mix={[ui.navbarEnd]}>
+          <nav
+            mix={[
+              css({
+                gap: tw.spacing(2),
+              }),
+              ui.navbarEnd,
+            ]}
+          >
             <a
               mix={[ui.btn({ variant: "ghost", size: "sm" })]}
               href={routes.docs.href()}
@@ -80,27 +104,43 @@ export function Document(handle: Handle<DocumentProps>) {
                   height="12"
                   viewBox="0 0 20 20"
                   fill="currentColor"
-                  class="inline-block opacity-60"
+                  mix={[css({
+                    display: "inline-block",
+                    opacity: "0.6",
+                  })]}
                 >
                   <path d="M5 7l5 5 5-5H5z" />
                 </svg>
               </div>
               <ul
                 tabindex={-1}
-                class="bg-base-300 rounded-box z-10 w-52 p-2 shadow-2xl"
-                mix={[ui.dropdownContentEnd]}
+                mix={[
+                  css({
+                    backgroundColor: tw.color("base-300"),
+                    borderRadius: tw.radius.box,
+                    zIndex: "10",
+                    width: tw.spacing(52),
+                    padding: tw.spacing(2),
+                    boxShadow: tw.shadow["2xl"],
+                  }),
+                  ui.dropdownContentEnd,
+                ]}
               >
                 {THEMES.map(({ value, label }) => (
                   <li>
                     <input
                       type="radio"
-                      name="theme-dropdown"
-                      class="theme-controller w-full justify-start"
+                      name="theme"
                       mix={[
+                        css({
+                          width: "100%",
+                          justifyContent: "flex-start",
+                        }),
                         ui.btn({ variant: "ghost", size: "sm", block: true }),
                       ]}
                       aria-label={label}
                       value={value}
+                      checked={value === handle.props.theme}
                     />
                   </li>
                 ))}
@@ -112,7 +152,14 @@ export function Document(handle: Handle<DocumentProps>) {
           name="content"
           src={handle.props.initialSrc}
           fallback={
-            <main class="mx-auto w-full max-w-3xl p-8">
+            <main
+              mix={[css({
+                marginInline: "auto",
+                width: "100%",
+                maxWidth: tw.container["3xl"],
+                padding: tw.spacing(8),
+              })]}
+            >
               <p>Loading…</p>
             </main>
           }

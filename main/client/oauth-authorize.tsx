@@ -11,10 +11,12 @@
 
 import {
   clientEntry,
+  css,
   type Handle,
   on,
   type SerializableValue,
 } from "@remix-run/component";
+import * as tw from "./ui/tw.ts";
 import { createClient } from "@kuboon/passkeys";
 import { init as initDpop } from "@kuboon/dpop";
 
@@ -234,18 +236,71 @@ export const OAuthAuthorize = clientEntry(
     if (isClientEnv) void initialize();
 
     return () => (
-      <main class="mx-auto w-full max-w-md p-6 space-y-6">
-        <header class="text-center">
-          <h1 class="text-2xl font-bold">{siteName}</h1>
+      <main
+        mix={[css({
+          marginInline: "auto",
+          width: "100%",
+          maxWidth: tw.container.md,
+          padding: tw.spacing(6),
+          ":where(& > :not(:last-child))": {
+            marginBlockStart: "0",
+            marginBlockEnd: tw.spacing(6),
+          },
+        })]}
+      >
+        <header
+          mix={[css({
+            textAlign: "center",
+          })]}
+        >
+          <h1
+            mix={[css({
+              ...tw.text("2xl"),
+              fontWeight: tw.fontWeight.bold,
+            })]}
+          >
+            {siteName}
+          </h1>
         </header>
 
-        <div class="bg-base-100" mix={[ui.card({ border: true })]}>
-          <div class="gap-3" mix={[ui.cardBody]}>
-            <p class="text-sm">
-              <span class="font-semibold">{clientName}</span>{" "}
+        <div
+          mix={[
+            css({
+              backgroundColor: tw.color("base-100"),
+            }),
+            ui.card({ border: true }),
+          ]}
+        >
+          <div
+            mix={[
+              css({
+                gap: tw.spacing(3),
+              }),
+              ui.cardBody,
+            ]}
+          >
+            <p
+              mix={[css({
+                ...tw.text("sm"),
+              })]}
+            >
+              <span
+                mix={[css({
+                  fontWeight: tw.fontWeight.semibold,
+                })]}
+              >
+                {clientName}
+              </span>{" "}
               が次のリソースへのアクセスを要求しています:
             </p>
-            <ul class="text-sm text-base-content/70 list-disc pl-5">
+            <ul
+              mix={[css({
+                ...tw.text("sm"),
+                color: tw.color("base-content", 70),
+                listStyleType: "disc",
+                paddingLeft: tw.spacing(5),
+              })]}
+            >
               <li>リソース: {resource}</li>
               <li>スコープ: {scope}</li>
               <li>戻り先: {redirectOrigin}</li>
@@ -273,7 +328,13 @@ export const OAuthAuthorize = clientEntry(
             )}
 
             {phase === "needs-login" && (
-              <div class="flex flex-col gap-2">
+              <div
+                mix={[css({
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: tw.spacing(2),
+                })]}
+              >
                 <button
                   type="button"
                   disabled={busy.signin || busy.register || busy.google}
@@ -313,22 +374,39 @@ export const OAuthAuthorize = clientEntry(
                     </button>
                   )
                   : (
-                    <div class="flex flex-col gap-2">
+                    <div
+                      mix={[css({
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: tw.spacing(2),
+                      })]}
+                    >
                       <input
                         id={REGISTER_INPUT_ID}
                         type="text"
                         placeholder="ニックネーム（任意）"
                         autocomplete="nickname"
-                        class="w-full"
-                        mix={[ui.input]}
+                        mix={[
+                          css({
+                            width: "100%",
+                          }),
+                          ui.input,
+                        ]}
                         disabled={busy.register}
                       />
-                      <div class="flex gap-2">
+                      <div
+                        mix={[css({
+                          display: "flex",
+                          gap: tw.spacing(2),
+                        })]}
+                      >
                         <button
                           type="button"
                           disabled={busy.signin || busy.register || busy.google}
-                          class="flex-1"
                           mix={[
+                            css({
+                              flex: "1",
+                            }),
                             ui.btn({ variant: "primary" }),
                             on("click", () => {
                               const input = document.getElementById(
@@ -343,8 +421,10 @@ export const OAuthAuthorize = clientEntry(
                         <button
                           type="button"
                           disabled={busy.register}
-                          class="flex-1"
                           mix={[
+                            css({
+                              flex: "1",
+                            }),
                             ui.btn({ variant: "ghost" }),
                             on("click", () => {
                               registerMode = false;
@@ -361,12 +441,19 @@ export const OAuthAuthorize = clientEntry(
             )}
 
             {phase === "consent" && (
-              <div class="flex gap-2">
+              <div
+                mix={[css({
+                  display: "flex",
+                  gap: tw.spacing(2),
+                })]}
+              >
                 <button
                   type="button"
                   disabled={busy.decision}
-                  class="flex-1"
                   mix={[
+                    css({
+                      flex: "1",
+                    }),
                     ui.btn({ variant: "primary" }),
                     on("click", () => void decide("approve")),
                   ]}
@@ -376,8 +463,10 @@ export const OAuthAuthorize = clientEntry(
                 <button
                   type="button"
                   disabled={busy.decision}
-                  class="flex-1"
                   mix={[
+                    css({
+                      flex: "1",
+                    }),
                     ui.btn({ variant: "ghost" }),
                     on("click", () => void decide("deny")),
                   ]}

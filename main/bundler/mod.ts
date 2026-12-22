@@ -1,17 +1,14 @@
 /**
- * Build entrypoint: runs the JS bundler and the Tailwind/daisyui CSS
- * compiler in parallel, both writing into `main/bundled/`.
- *
- * Also mirrors static assets that don't need bundling (icons, themes.css)
- * into the same directory so a single `staticFiles` middleware can serve
+ * Build entrypoint: bundles the client JS into `main/bundled/`, and
+ * mirrors the static assets that need no build (icons, `style.css`) into
+ * the same directory so a single `staticFiles` middleware can serve
  * everything.
  */
 
 import { copy, ensureDir } from "@std/fs";
-import { buildCss } from "./css.ts";
 import { buildJs } from "./js.ts";
 
-export { buildCss, buildJs };
+export { buildJs };
 
 const BUNDLED = new URL("../bundled", import.meta.url).pathname;
 const CLIENT = new URL("../client", import.meta.url).pathname;
@@ -23,19 +20,14 @@ async function copyStaticAssets() {
   // (`controllers/manifest.ts`). A copy here would shadow that route, because
   // Workers Static Assets answer before the Worker runs.
   await copy(`${CLIENT}/icons`, `${BUNDLED}/icons`, { overwrite: true });
-  // Plain CSS: the theme variables, which need no Tailwind pass.
-  await copy(`${ASSETS}/themes.css`, `${BUNDLED}/themes.css`, {
+  // Plain CSS: the reset and root styles (see the file's header).
+  await copy(`${ASSETS}/style.css`, `${BUNDLED}/style.css`, {
     overwrite: true,
   });
 }
 
 if (import.meta.main) {
-  const [js, css] = await Promise.all([
-    buildJs(),
-    buildCss(),
-    copyStaticAssets(),
-  ]);
+  const [js] = await Promise.all([buildJs(), copyStaticAssets()]);
   console.log("[bundler] js complete", js);
-  console.log("[bundler] css complete", css);
   console.log("[bundler] static assets copied");
 }

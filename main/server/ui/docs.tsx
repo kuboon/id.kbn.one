@@ -7,7 +7,8 @@
  * `idpOrigin`, so a local server shows URLs that work against it.
  */
 
-import type { Handle, RemixNode } from "@remix-run/component";
+import { css, type Handle, type RemixNode } from "@remix-run/component";
+import * as tw from "../../client/ui/tw.ts";
 import * as ui from "../../client/ui/styles.ts";
 
 type DocsProps = {
@@ -15,33 +16,100 @@ type DocsProps = {
 };
 
 const h2 = (id: string, title: string) => (
-  <h2 id={id} class="mt-12 mb-4 scroll-mt-4 text-2xl font-bold">
-    <a href={`#${id}`} class="hover:underline">{title}</a>
+  <h2
+    id={id}
+    mix={[css({
+      marginTop: tw.spacing(12),
+      marginBottom: tw.spacing(4),
+      scrollMarginTop: tw.spacing(4),
+      ...tw.text("2xl"),
+      fontWeight: tw.fontWeight.bold,
+    })]}
+  >
+    <a
+      href={`#${id}`}
+      mix={[css({
+        "@media (hover: hover)": {
+          "&:hover": {
+            textDecorationLine: "underline",
+          },
+        },
+      })]}
+    >
+      {title}
+    </a>
   </h2>
 );
 
 const h3 = (title: string) => (
-  <h3 class="mt-8 mb-3 text-lg font-semibold">{title}</h3>
+  <h3
+    mix={[css({
+      marginTop: tw.spacing(8),
+      marginBottom: tw.spacing(3),
+      ...tw.text("lg"),
+      fontWeight: tw.fontWeight.semibold,
+    })]}
+  >
+    {title}
+  </h3>
 );
 
 const p = (...children: RemixNode[]) => (
-  <p class="my-3 leading-relaxed">{children}</p>
+  <p
+    mix={[css({
+      marginBlock: tw.spacing(3),
+      lineHeight: tw.leading.relaxed,
+    })]}
+  >
+    {children}
+  </p>
 );
 
 const ul = (...items: RemixNode[]) => (
-  <ul class="my-3 list-disc space-y-1 pl-6 leading-relaxed">
+  <ul
+    mix={[css({
+      marginBlock: tw.spacing(3),
+      listStyleType: "disc",
+      ":where(& > :not(:last-child))": {
+        marginBlockStart: "0",
+        marginBlockEnd: tw.spacing(1),
+      },
+      paddingLeft: tw.spacing(6),
+      lineHeight: tw.leading.relaxed,
+    })]}
+  >
     {items.map((item, i) => <li key={i}>{item}</li>)}
   </ul>
 );
 
 const ol = (...items: RemixNode[]) => (
-  <ol class="my-3 list-decimal space-y-1 pl-6 leading-relaxed">
+  <ol
+    mix={[css({
+      marginBlock: tw.spacing(3),
+      listStyleType: "decimal",
+      ":where(& > :not(:last-child))": {
+        marginBlockStart: "0",
+        marginBlockEnd: tw.spacing(1),
+      },
+      paddingLeft: tw.spacing(6),
+      lineHeight: tw.leading.relaxed,
+    })]}
+  >
     {items.map((item, i) => <li key={i}>{item}</li>)}
   </ol>
 );
 
 const code = (source: string) => (
-  <pre class="my-4 overflow-x-auto rounded-box bg-base-200 p-4 text-sm"><code>{source.trim()}</code></pre>
+  <pre
+    mix={[css({
+      marginBlock: tw.spacing(4),
+      overflowX: "auto",
+      borderRadius: tw.radius.box,
+      backgroundColor: tw.color("base-200"),
+      padding: tw.spacing(4),
+      ...tw.text("sm"),
+    })]}
+  ><code>{source.trim()}</code></pre>
 );
 
 const rfc = (n: number) => (
@@ -62,15 +130,53 @@ export function Docs(handle: Handle<DocsProps>) {
   return () => {
     const o = handle.props.idpOrigin;
     return (
-      <main class="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8">
-        <h1 class="text-3xl font-bold">RP 開発者向けドキュメント</h1>
-        <p class="mt-2 opacity-70">
+      <main
+        mix={[css({
+          marginInline: "auto",
+          width: "100%",
+          maxWidth: tw.container["3xl"],
+          paddingInline: tw.spacing(4),
+          paddingBlock: tw.spacing(8),
+          [tw.sm]: {
+            paddingInline: tw.spacing(8),
+          },
+        })]}
+      >
+        <h1
+          mix={[css({
+            ...tw.text("3xl"),
+            fontWeight: tw.fontWeight.bold,
+          })]}
+        >
+          RP 開発者向けドキュメント
+        </h1>
+        <p
+          mix={[css({
+            marginTop: tw.spacing(2),
+            opacity: "0.7",
+          })]}
+        >
           この IdP (<code>{o}</code>) を使うサービス (Relying Party, RP)
           のためのリファレンス。
         </p>
 
-        <nav class="my-6 rounded-box bg-base-200 p-4" aria-label="目次">
-          <ul class="space-y-1">
+        <nav
+          mix={[css({
+            marginBlock: tw.spacing(6),
+            borderRadius: tw.radius.box,
+            backgroundColor: tw.color("base-200"),
+            padding: tw.spacing(4),
+          })]}
+          aria-label="目次"
+        >
+          <ul
+            mix={[css({
+              ":where(& > :not(:last-child))": {
+                marginBlockStart: "0",
+                marginBlockEnd: tw.spacing(1),
+              },
+            })]}
+          >
             {TOC.map(([id, title]) => (
               <li>
                 <a mix={[ui.link]} href={`#${id}`}>{title}</a>
