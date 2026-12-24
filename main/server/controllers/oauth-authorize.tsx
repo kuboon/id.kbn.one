@@ -10,7 +10,7 @@
  */
 
 import { css } from "@remix-run/component";
-import * as tw from "../../client/ui/tw.ts";
+import * as tw from "@remix-kbn/daisyui/tw";
 import type { RequestContext } from "@remix-run/fetch-router";
 import { type } from "arktype";
 
@@ -33,7 +33,7 @@ import {
   issueAuthzRequest,
   OAuthError,
 } from "../lib/oauth/tokens.ts";
-import * as ui from "../../client/ui/styles.ts";
+import * as ui from "@remix-kbn/daisyui/components";
 
 const errorPage = (context: RequestContext, message: string): Response =>
   new Response(

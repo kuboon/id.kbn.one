@@ -8,7 +8,7 @@
 
 /**
  * `mod.ts` is bundled on its own with code splitting, so each theme it
- * loads on demand (`ui/themes/*.ts`) becomes its own chunk. The rest stay
+ * loads on demand (`@remix-kbn/daisyui/themes/<name>`) becomes its own chunk. The rest stay
  * single files: `sw.js` and `rp.js` are loaded where relative chunk
  * imports would not resolve (the service worker scope, other origins).
  */

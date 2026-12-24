@@ -3,7 +3,7 @@
  */
 
 import { css, type Handle } from "@remix-run/component";
-import * as tw from "../../../client/ui/tw.ts";
+import * as tw from "@remix-kbn/daisyui/tw";
 import { Index } from "../../../client/index.tsx";
 import type { LandingProps } from "../landing.ts";
 

@@ -29,10 +29,10 @@ JWT を渡す。Web Push の配信と、remote MCP サーバ向けの OAuth 2.1
 - **セッション**: `@remix-run/session` を `@kbn/session-storage-kv` 経由で
   `KvRepo` に保存。DPoP セッションは `@kbn/dpop-session-middleware` が
   thumbprint をキーに管理
-- **UI**: JSX SSR + `@remix-run/component` の `css()`。部品は
-  [daisyUI v5](https://daisyui.com)
-  を移植したもの（`main/client/ui/styles.ts`）、 テーマは daisyUI
-  のテーマから生成（`main/client/ui/themes/`、`tools/gen-themes.ts`）
+- **UI**: JSX SSR + `@remix-run/component` の `css()`。部品・テーマ・トークンは
+  [daisyUI v5](https://daisyui.com) を移植した
+  [`@remix-kbn/daisyui`](https://jsr.io/@remix-kbn/daisyui)。テーマの一覧と
+  切り替えは `main/client/ui/themes/mod.ts`
 
 ## ローカル開発
 

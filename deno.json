@@ -35,10 +35,9 @@
     "@std/cli": "jsr:@std/cli@^1.0.32",
     "@std/ulid": "jsr:@std/ulid@^1.0.0",
     "@kuboon/kv": "jsr:@kuboon/kv@^0.4.0",
+    "@remix-kbn/daisyui": "jsr:@remix-kbn/daisyui@^0.1.0",
     "@remix-kbn/web-push": "jsr:@remix-kbn/web-push@^0.1.0",
     "arktype": "npm:arktype@^2.2.3",
-    // Only for tools/gen-themes.ts, which reads daisyUI's theme table.
-    "daisyui": "npm:daisyui@^5.7.16",
     "@remix-run/component": "npm:@remix-run/component@^1.5.0",
     "@remix-run/cors-middleware": "npm:@remix-run/cors-middleware@0.1.7",
     "@remix-run/fetch-router": "npm:@remix-run/fetch-router@0.20.1",
