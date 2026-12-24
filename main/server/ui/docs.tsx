@@ -8,8 +8,8 @@
  */
 
 import { css, type Handle, type RemixNode } from "@remix-run/component";
-import * as tw from "../../client/ui/tw.ts";
-import * as ui from "../../client/ui/styles.ts";
+import * as tw from "@remix-kbn/daisyui/tw";
+import * as ui from "@remix-kbn/daisyui/components";
 
 type DocsProps = {
   idpOrigin: string;

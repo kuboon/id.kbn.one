@@ -10,6 +10,7 @@
     "jsr:@negrel/http-ece@0.7.0": "0.7.0",
     "jsr:@negrel/webpush@0.5": "0.5.0",
     "jsr:@panva/jose@^6.2.3": "6.2.3",
+    "jsr:@remix-kbn/daisyui@0.1": "0.1.0",
     "jsr:@remix-kbn/web-push@0.1": "0.1.0",
     "jsr:@simplewebauthn/browser@^13.2.2": "13.3.0",
     "jsr:@simplewebauthn/server@^13.2.2": "13.3.0",
@@ -48,7 +49,6 @@
     "npm:@types/node@*": "18.19.130",
     "npm:arktype@^2.2.3": "2.2.3",
     "npm:cf@1.1.0": "1.1.0",
-    "npm:daisyui@^5.7.16": "5.7.17",
     "npm:wrangler@^4.173.1": "4.173.1"
   },
   "jsr": {
@@ -91,6 +91,12 @@
     },
     "@panva/jose@6.2.3": {
       "integrity": "57cc772f01b2ac60f847a7e6ec815059762768186266ed833fb59953e9611312"
+    },
+    "@remix-kbn/daisyui@0.1.0": {
+      "integrity": "8f9dcdb4779f07ba9aa400fdc2322fd1b565ec88b0ccbc61d85f0cf275f847e3",
+      "dependencies": [
+        "npm:@remix-run/component"
+      ]
     },
     "@remix-kbn/web-push@0.1.0": {
       "integrity": "2a7d7cbd9580bc119f7c893ba171c8e90d33ee2dbe9bdb9d42311c7e4bb0adbd",
@@ -914,9 +920,6 @@
     "cookie@1.1.1": {
       "integrity": "sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ=="
     },
-    "daisyui@5.7.17": {
-      "integrity": "sha512-w5U5FdL9hH4/zh8eLXytWQt3c0DgHS1WDw+1yuQykT8nSIE9Vc5wkJVeDymD1JlRDLANDawvN4iIGVaxgV6Cjw=="
-    },
     "delayed-stream@1.0.0": {
       "integrity": "sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ=="
     },
@@ -1275,6 +1278,7 @@
   "workspace": {
     "dependencies": [
       "jsr:@kuboon/kv@0.4",
+      "jsr:@remix-kbn/daisyui@0.1",
       "jsr:@remix-kbn/web-push@0.1",
       "jsr:@std/assert@^1.0.19",
       "jsr:@std/cli@^1.0.32",
@@ -1287,8 +1291,7 @@
       "npm:@remix-run/response@~0.3.7",
       "npm:@remix-run/session@~0.4.2",
       "npm:@remix-run/static-middleware@0.4.13",
-      "npm:arktype@^2.2.3",
-      "npm:daisyui@^5.7.16"
+      "npm:arktype@^2.2.3"
     ],
     "packageJson": {
       "dependencies": [

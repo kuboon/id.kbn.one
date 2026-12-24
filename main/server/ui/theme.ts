@@ -11,15 +11,15 @@ import {
   themeCss,
   type ThemeName,
 } from "../../client/ui/themes/mod.ts";
-import light from "../../client/ui/themes/light.ts";
-import dark from "../../client/ui/themes/dark.ts";
-import cupcake from "../../client/ui/themes/cupcake.ts";
-import synthwave from "../../client/ui/themes/synthwave.ts";
-import retro from "../../client/ui/themes/retro.ts";
-import dracula from "../../client/ui/themes/dracula.ts";
-import business from "../../client/ui/themes/business.ts";
-import nord from "../../client/ui/themes/nord.ts";
-import lofi from "../../client/ui/themes/lofi.ts";
+import light from "@remix-kbn/daisyui/themes/light";
+import dark from "@remix-kbn/daisyui/themes/dark";
+import cupcake from "@remix-kbn/daisyui/themes/cupcake";
+import synthwave from "@remix-kbn/daisyui/themes/synthwave";
+import retro from "@remix-kbn/daisyui/themes/retro";
+import dracula from "@remix-kbn/daisyui/themes/dracula";
+import business from "@remix-kbn/daisyui/themes/business";
+import nord from "@remix-kbn/daisyui/themes/nord";
+import lofi from "@remix-kbn/daisyui/themes/lofi";
 
 const THEME_VARS: Record<Exclude<ThemeName, "default">, Theme> = {
   light,

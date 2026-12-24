@@ -19,7 +19,7 @@
  */
 
 import { css, ref } from "@remix-run/component";
-import * as ui from "../ui/styles.ts";
+import * as ui from "@remix-kbn/daisyui/components";
 
 export interface ConfirmDialogOptions {
   /** Label of the button that answers yes. */

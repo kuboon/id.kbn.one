@@ -9,10 +9,10 @@
  */
 
 import { css, Frame, type Handle } from "@remix-run/component";
-import * as tw from "../../client/ui/tw.ts";
+import * as tw from "@remix-kbn/daisyui/tw";
 import { siteName } from "../config.ts";
 import { routes } from "../routes.ts";
-import * as ui from "../../client/ui/styles.ts";
+import * as ui from "@remix-kbn/daisyui/components";
 import {
   THEME_STYLE_ID,
   type ThemeName,

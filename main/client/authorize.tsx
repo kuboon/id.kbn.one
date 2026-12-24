@@ -14,7 +14,7 @@ import {
   on,
   type SerializableValue,
 } from "@remix-run/component";
-import * as tw from "./ui/tw.ts";
+import * as tw from "@remix-kbn/daisyui/tw";
 import { createClient } from "@kuboon/passkeys";
 import { init as initDpop } from "@kuboon/dpop";
 
@@ -27,7 +27,7 @@ import {
   showPasskeyGuide,
 } from "./lib/passkey-support.ts";
 import { startGoogleSignIn } from "./lib/google-signin.ts";
-import * as ui from "./ui/styles.ts";
+import * as ui from "@remix-kbn/daisyui/components";
 
 type AlertKind = "info" | "success" | "warning" | "error";
 
