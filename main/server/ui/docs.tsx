@@ -1,7 +1,7 @@
 /**
  * The page for RP developers (`/docs`): how to sign users in through this
  * IdP, verify what it issues, send push notifications and feedback, and use
- * it as an MCP authorization server.
+ * it as an OpenID Connect provider or an MCP authorization server.
  *
  * Server-rendered and static — no clientEntry. Examples are written against
  * `idpOrigin`, so a local server shows URLs that work against it.
@@ -123,6 +123,7 @@ const TOC = [
   ["jwt", "発行される JWT と検証"],
   ["push", "Push 通知"],
   ["feedback", "フィードバック"],
+  ["oidc", "OpenID Connect"],
   ["mcp", "MCP 認可サーバ (OAuth 2.1)"],
 ] as const;
 
@@ -189,7 +190,7 @@ export function Docs(handle: Handle<DocsProps>) {
         {p(
           "パスキー認証はこの IdP に集約されている。RP はブラウザに DPoP 鍵 (",
           rfc(9449),
-          ") を持ち、IdP のセッションをその鍵の thumbprint (jkt) に結びつけてもらう。RP が受け取るのは、ユーザー ID と ES256 署名の JWT。ほかに Web Push の配信、ユーザーからのフィードバック受付、remote MCP サーバ向けの OAuth 2.1 認可サーバを提供する。",
+          ") を持ち、IdP のセッションをその鍵の thumbprint (jkt) に結びつけてもらう。RP が受け取るのは、ユーザー ID と ES256 署名の JWT。ほかに Web Push の配信、ユーザーからのフィードバック受付、OpenID Connect でのサインイン、remote MCP サーバ向けの OAuth 2.1 認可サーバを提供する。",
         )}
         {p(
           <strong>
@@ -344,6 +345,15 @@ const { payload } = await jwtVerify(jws, JWKS, { issuer: "${o}" });
           " の照合だけは呼び出し側で行う。鍵はヘッダの ",
           <code>kid</code>,
           " (RFC 7638 thumbprint) で JWKS から選ばれるので、鍵の切り替え中も新旧どちらで署名されたものも検証できる。",
+        )}
+        {p(
+          "同じ鍵は OpenID Connect の ID トークンや MCP 用のアクセストークンにも使う。それらには ",
+          <code>aud</code>,
+          " があり ",
+          <code>cnf</code>,
+          " が無いので、",
+          <code>cnf.jkt</code>,
+          " の無い JWT をここの JWT として受け入れないこと。",
         )}
 
         {h2("push", "Push 通知")}
@@ -519,6 +529,80 @@ await rp.sendFeedback({ kind: "bug", message: "保存ボタンが反応しない
           "。",
         )}
 
+        {h2("oidc", "OpenID Connect")}
+        {p(
+          "OpenID Connect に対応した既製のアプリは、issuer に ",
+          <code>{o}</code>,
+          " を指定すれば、この IdP でサインインできる。認可コードフロー + PKCE (",
+          <code>S256</code>,
+          ", 必須) だけに対応する。",
+        )}
+        {h3("クライアントの登録")}
+        {p(
+          "アプリの callback URL を ",
+          <code>POST /oauth/register</code>,
+          " に登録し、返ってきた ",
+          <code>client_id</code>,
+          " と ",
+          <code>client_secret</code>,
+          " をアプリに設定する。シークレットはこの応答でしか見られない (IdP はハッシュだけを保存する)。なくしたら登録し直す。",
+        )}
+        {code(`
+curl ${o}/oauth/register \\
+  -H 'content-type: application/json' \\
+  -d '{
+    "client_name": "My App",
+    "redirect_uris": ["https://app.example.com/callback"],
+    "token_endpoint_auth_method": "client_secret_basic"
+  }'
+`)}
+        {p(
+          <code>token_endpoint_auth_method</code>,
+          " は ",
+          <code>client_secret_basic</code>,
+          " か ",
+          <code>client_secret_post</code>,
+          "。省くとシークレットの無い公開クライアントになり、PKCE だけで守る。",
+        )}
+        {h3("エンドポイント")}
+        {ul(
+          <>
+            <code>GET /.well-known/openid-configuration</code>{" "}
+            — 設定。アプリはふつうここから残りを読む
+          </>,
+          <>
+            <code>GET /oauth/authorize</code> — <code>scope</code> に{" "}
+            <code>openid</code> を含める。<code>nonce</code>、
+            <code>max_age</code>、<code>prompt</code> (<code>login</code>、
+            <code>select_account</code>、<code>consent</code>)
+            に対応する。同意は毎回求めるので、<code>prompt=none</code> は{" "}
+            <code>interaction_required</code> になる
+          </>,
+          <>
+            <code>POST /oauth/token</code> — <code>id_token</code>{" "}
+            (ES256) とアクセストークン、リフレッシュトークンを返す
+          </>,
+          <>
+            <code>GET /oauth/userinfo</code>{" "}
+            — アクセストークンを Bearer で送る (DPoP は不要)
+          </>,
+        )}
+        {h3("渡す情報")}
+        {ul(
+          <>
+            <code>openid</code>: <code>sub</code> (ユーザー ID)
+          </>,
+          <>
+            <code>profile</code>: <code>name</code> と <code>nickname</code>
+            {" "}
+            (どちらもニックネーム。未設定なら無い)
+          </>,
+          <>
+            <code>email</code>: 対応していない。この IdP
+            はメールアドレスを持たないので、要求されても無視する
+          </>,
+        )}
+
         {h2("mcp", "MCP 認可サーバ (OAuth 2.1)")}
         {p(
           "別ドメインの remote MCP サーバ (OAuth のリソースサーバ) は、この IdP を OAuth 2.1 の認可サーバとして使える。ログインはパスキーで行う。",
@@ -532,7 +616,7 @@ await rp.sendFeedback({ kind: "bug", message: "保存ボタンが反応しない
           <code>POST /oauth/register</code>,
           " に登録し、発行された ",
           <code>client_id</code>,
-          " を使う。どちらも公開クライアントで、クライアントシークレットは無く PKCE で守る。",
+          " を使う。どちらも PKCE が必須で、シークレットは DCR で求めたクライアントにだけ発行する。",
         )}
         {p(
           "認可コード・アクセストークン・リフレッシュトークンはどれも ES256 署名の JWT。リフレッシュトークンは使うたびに替わり、使用済みのものが再び使われると検知する。アクセストークンの ",
@@ -561,7 +645,7 @@ await rp.sendFeedback({ kind: "bug", message: "保存ボタンが反応しない
             <code>redirect_uris</code> は <code>https:</code>、ループバックの
             {" "}
             <code>http:</code>、ネイティブアプリの独自スキームを受け付ける。
-            <code>token_endpoint_auth_method</code> は常に <code>none</code>
+            <code>token_endpoint_auth_method</code> を省くと <code>none</code>
           </>,
           <>
             <code>POST /oauth/token</code> — <code>authorization_code</code>

@@ -15,6 +15,10 @@ export const dpop = dpopSession({
   replayDetector: { check: (jti: string) => jtiStore.checkReplay(jti) },
 });
 
+/** When the session's user last signed in (epoch seconds), if recorded. */
+export const sessionAuthTime = (session: DpopSession): number | undefined =>
+  session.get("authTime") as number | undefined;
+
 export const sessionUserId = (
   session: DpopSession | undefined,
 ): string | undefined => {

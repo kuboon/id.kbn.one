@@ -3,14 +3,14 @@
 Passkeys and Web Push ready ID provider. 本番は https://id.kbn.one 。
 
 パスキー認証を IdP に集約し、RP には DPoP 鍵に束縛したセッションと ES256 署名の
-JWT を渡す。Web Push の配信と、remote MCP サーバ向けの OAuth 2.1
-認可サーバも持つ。Cloudflare Workers と D1 で動き、開発・テスト・ビルドは Deno
-で行う。
+JWT を渡す。Web Push の配信、OpenID Connect でのサインイン（既製アプリ向け）、
+remote MCP サーバ向けの OAuth 2.1 認可サーバも持つ。Cloudflare Workers と D1
+で動き、開発・テスト・ビルドは Deno で行う。
 
 この README はこの IdP を動かす側（開発・デプロイ・運用）のためのもの。RP
-として使う側の情報（サインインの流れ、JWT の検証、Push 通知、フィードバック、MCP
-認可サーバ）はサイトの [/docs](https://id.kbn.one/docs) にある。中身は
-`main/server/ui/docs.tsx`。
+として使う側の情報（サインインの流れ、JWT の検証、Push
+通知、フィードバック、OpenID Connect、MCP 認可サーバ）はサイトの
+[/docs](https://id.kbn.one/docs) にある。中身は `main/server/ui/docs.tsx`。
 
 ## 技術スタック
 

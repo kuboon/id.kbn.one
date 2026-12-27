@@ -299,7 +299,11 @@ export const createGoogleController = (
       const userId = await googleAccounts.userIdFor(sub);
       await sessionRepository.update(
         state.thumbprint,
-        (current) => ({ ...current, userId }),
+        (current) => ({
+          ...current,
+          userId,
+          authTime: Math.floor(Date.now() / 1000),
+        }),
       );
       return redirectTo(state.returnTo);
     },

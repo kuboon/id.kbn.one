@@ -22,4 +22,5 @@ Deno.test("docs: examples name this IdP's own origin", async () => {
   assert(!html.includes("<html"), "a frame request gets the fragment only");
   assert(html.includes(`${idpOrigin}/rp.js`));
   assert(html.includes(`${idpOrigin}/.well-known/jwks.json`));
+  assert(html.includes(`curl ${idpOrigin}/oauth/register \\\n`));
 });

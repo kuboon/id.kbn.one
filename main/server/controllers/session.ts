@@ -13,7 +13,11 @@ import type { CorsContext } from "../middlewares.ts";
 import { idpOrigin } from "../config.ts";
 import { signJwt } from "../lib/jwt.ts";
 import { AuthRequiredError, setNoStore } from "../middleware/auth.ts";
-import { DpopSession, sessionUserId } from "../middleware/dpop.ts";
+import {
+  DpopSession,
+  sessionAuthTime,
+  sessionUserId,
+} from "../middleware/dpop.ts";
 import { getNickname } from "../lib/profile.ts";
 
 const TOKEN_TTL_SECONDS = 3600;
@@ -52,7 +56,16 @@ export const sessionAction = async (
   }
   const nickname = await getNickname(userId);
   const jws = await issueToken(userId, session.thumbprint, nickname);
-  return setNoStore(Response.json({ userId, jws, nickname }));
+  // `authTime`: `/oauth/authorize` reads it to tell whether a client that asked
+  // for a fresh sign-in has one.
+  return setNoStore(
+    Response.json({
+      userId,
+      jws,
+      nickname,
+      authTime: sessionAuthTime(session) ?? null,
+    }),
+  );
 };
 
 export const sessionLogoutAction = (context: CorsContext): Response => {
