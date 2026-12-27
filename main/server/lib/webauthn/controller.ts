@@ -4,10 +4,27 @@
  */
 
 import { createPasskeysActions } from "@kuboon/passkeys/remix";
+import type { RequestContext } from "@remix-run/fetch-router";
 
 import { rpID, rpName } from "#server/config.ts";
 import { credentialRepository } from "#server/lib/passkey.ts";
 import { DpopSession, sessionUserId } from "#server/middleware/dpop.ts";
+
+/** Sign the DPoP session in as `userId`, after a passkey ceremony. */
+export const recordPasskey = (
+  context: Pick<RequestContext, "get" | "request">,
+  userId: string,
+): void => {
+  const session = context.get(DpopSession);
+  if (!session) return;
+  // Adding a passkey to the account already signed in proves nothing about
+  // who is at the keyboard, so it does not count as signing in again.
+  const { pathname } = new URL(context.request.url);
+  const addsPasskey = pathname.startsWith("/webauthn/register") &&
+    sessionUserId(session) === userId;
+  session.set("userId", userId);
+  if (!addsPasskey) session.set("authTime", Math.floor(Date.now() / 1000));
+};
 
 const actions = createPasskeysActions({
   rpID,
@@ -19,17 +36,7 @@ const actions = createPasskeysActions({
     const session = context.get(DpopSession);
     return session ? sessionUserId(session) : undefined;
   },
-  updateSession: (context, userId) => {
-    const session = context.get(DpopSession);
-    if (!session) return;
-    // Adding a passkey to the account already signed in proves nothing about
-    // who is at the keyboard, so it does not count as signing in again.
-    const { pathname } = new URL(context.request.url);
-    const addsPasskey = pathname.startsWith("/webauthn/register") &&
-      sessionUserId(session) === userId;
-    session.set("userId", userId);
-    if (!addsPasskey) session.set("authTime", Math.floor(Date.now() / 1000));
-  },
+  updateSession: recordPasskey,
 });
 
 export const webauthnController = { actions };
