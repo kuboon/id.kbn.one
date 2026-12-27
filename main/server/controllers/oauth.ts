@@ -10,7 +10,10 @@ import type { RequestContext } from "@remix-run/fetch-router";
 
 import { setNoStore } from "../middleware/auth.ts";
 import { DcrError, registerClient } from "../lib/oauth/dcr.ts";
-import { authorizationServerMetadata } from "../lib/oauth/metadata.ts";
+import {
+  authorizationServerMetadata,
+  openidConfiguration,
+} from "../lib/oauth/metadata.ts";
 import {
   exchangeAuthCode,
   OAuthError,
@@ -35,16 +38,25 @@ const MAX_REGISTRATION_BYTES = 16 * 1024;
 const tokenResponse = (set: TokenSet): Response =>
   setNoStore(Response.json(set));
 
+/** Public, cacheable metadata, readable from any origin. */
+const metadataResponse = (metadata: Record<string, unknown>): Response =>
+  new Response(JSON.stringify(metadata), {
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "public, max-age=3600",
+      "access-control-allow-origin": "*",
+    },
+  });
+
 export const oauthController = {
   /** GET /.well-known/oauth-authorization-server (RFC 8414). */
   metadata(): Response {
-    return new Response(JSON.stringify(authorizationServerMetadata()), {
-      headers: {
-        "content-type": "application/json",
-        "cache-control": "public, max-age=3600",
-        "access-control-allow-origin": "*",
-      },
-    });
+    return metadataResponse(authorizationServerMetadata());
+  },
+
+  /** GET /.well-known/openid-configuration (OpenID Connect Discovery 1.0). */
+  openidConfiguration(): Response {
+    return metadataResponse(openidConfiguration());
   },
 
   /** POST /oauth/token — authorization_code + refresh_token grants. */

@@ -24,3 +24,24 @@ export const authorizationServerMetadata = () => ({
   // from `registration_endpoint` (RFC 7591).
   client_id_metadata_document_supported: true,
 });
+
+/**
+ * OpenID Connect Discovery 1.0 metadata. Served at
+ * `/.well-known/openid-configuration`.
+ *
+ * The same authorization server, described in the form that clients and JWT
+ * verifiers looking for an OpenID provider read. Only what the server does is
+ * listed: it issues no ID token from the token endpoint yet, so `openid` is
+ * not in `scopes_supported` and there is no `userinfo_endpoint`. Add them here
+ * together with the feature, not before.
+ */
+export const openidConfiguration = () => ({
+  ...authorizationServerMetadata(),
+  // Every client sees the same `sub`: the userId.
+  subject_types_supported: ["public"],
+  // Required by the spec, and what every JWT of this IdP is signed with. The
+  // spec also wants RS256 here, but the only signing key is P-256.
+  id_token_signing_alg_values_supported: ["ES256"],
+  // Left out, this one defaults to true.
+  request_uri_parameter_supported: false,
+});

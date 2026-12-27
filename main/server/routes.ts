@@ -16,6 +16,8 @@ export const routes = route({
 
   // OAuth 2.1 Authorization Server for MCP clients. Public (no DPoP).
   oauthMetadata: get("/.well-known/oauth-authorization-server"),
+  // The same server, as OpenID Connect Discovery 1.0 metadata.
+  openidConfiguration: get("/.well-known/openid-configuration"),
   oauth: route("oauth", {
     authorize: get("/authorize"),
     token: post("/token"),

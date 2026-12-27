@@ -54,6 +54,7 @@ router.get(routes.jwks, jwksAction);
 
 // OAuth AS — public endpoints (root middleware only).
 router.get(routes.oauthMetadata, oauthController.metadata);
+router.get(routes.openidConfiguration, oauthController.openidConfiguration);
 router.map(routes.oauth, {
   middleware: [],
   actions: {

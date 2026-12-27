@@ -34,6 +34,59 @@ Deno.test("GET /.well-known/oauth-authorization-server returns RFC 8414 metadata
   );
 });
 
+Deno.test("GET /.well-known/openid-configuration describes the same server", async () => {
+  const res = await router.fetch(
+    new Request("http://localhost/.well-known/openid-configuration"),
+  );
+  assertEquals(res.status, 200);
+  assertEquals(res.headers.get("content-type"), "application/json");
+  assertEquals(res.headers.get("access-control-allow-origin"), "*");
+  const config = await res.json();
+
+  // The members OpenID Connect Discovery 1.0 requires.
+  assertEquals(config.issuer, "http://localhost:3000");
+  assertEquals(
+    config.authorization_endpoint,
+    "http://localhost:3000/oauth/authorize",
+  );
+  assertEquals(config.token_endpoint, "http://localhost:3000/oauth/token");
+  assertEquals(
+    config.jwks_uri,
+    "http://localhost:3000/.well-known/jwks.json",
+  );
+  assertEquals(config.response_types_supported, ["code"]);
+  assertEquals(config.subject_types_supported, ["public"]);
+  assertEquals(config.id_token_signing_alg_values_supported, ["ES256"]);
+
+  // Everything RFC 8414 metadata says holds here too.
+  const oauth = await router.fetch(
+    new Request("http://localhost/.well-known/oauth-authorization-server"),
+  );
+  for (const [key, value] of Object.entries(await oauth.json())) {
+    assertEquals(config[key], value, key);
+  }
+});
+
+Deno.test("openid-configuration lists nothing the server does not do", async () => {
+  const res = await router.fetch(
+    new Request("http://localhost/.well-known/openid-configuration"),
+  );
+  const config = await res.json();
+  assertEquals(config.request_uri_parameter_supported, false);
+  assert(!config.scopes_supported.includes("openid"));
+  assert(!("userinfo_endpoint" in config));
+
+  const jwks = await (await router.fetch(
+    new Request(
+      `http://localhost${new URL(config.jwks_uri).pathname}`,
+    ),
+  )).json();
+  assertEquals(
+    jwks.keys.map((key: { alg: string }) => key.alg),
+    config.id_token_signing_alg_values_supported,
+  );
+});
+
 const register = (body: string) =>
   router.fetch(
     new Request("http://localhost/oauth/register", {

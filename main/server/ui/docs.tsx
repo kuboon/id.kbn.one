@@ -548,6 +548,16 @@ await rp.sendFeedback({ kind: "bug", message: "保存ボタンが反応しない
             — メタデータ ({rfc(8414)})
           </>,
           <>
+            <code>GET /.well-known/openid-configuration</code>{" "}
+            — 同じ内容を OpenID Connect Discovery 1.0 の形で返す。JWT の検証側が
+            {" "}
+            <code>issuer</code> と <code>jwks_uri</code>{" "}
+            を自動で読むのにも使える。<code>/oauth/token</code> は{" "}
+            <code>id_token</code>{" "}
+            を返さず、UserInfo も無いので、一般の OIDC
+            クライアントのサインインにはまだ使えない
+          </>,
+          <>
             <code>GET /oauth/authorize</code> —{" "}
             <code>response_type=code</code>、PKCE (<code>S256</code>)、
             <code>resource</code>{" "}
