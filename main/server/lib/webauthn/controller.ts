@@ -20,7 +20,15 @@ const actions = createPasskeysActions({
     return session ? sessionUserId(session) : undefined;
   },
   updateSession: (context, userId) => {
-    context.get(DpopSession)?.set("userId", userId);
+    const session = context.get(DpopSession);
+    if (!session) return;
+    // Adding a passkey to the account already signed in proves nothing about
+    // who is at the keyboard, so it does not count as signing in again.
+    const { pathname } = new URL(context.request.url);
+    const addsPasskey = pathname.startsWith("/webauthn/register") &&
+      sessionUserId(session) === userId;
+    session.set("userId", userId);
+    if (!addsPasskey) session.set("authTime", Math.floor(Date.now() / 1000));
   },
 });
 

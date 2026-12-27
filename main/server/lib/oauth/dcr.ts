@@ -3,10 +3,11 @@
  * not publish a Client ID Metadata Document.
  *
  * `POST /oauth/register` takes the client's metadata, stores it, and hands
- * back a generated `client_id`. Only public clients are issued: the token
- * endpoint authenticates nobody but checks PKCE, so whatever
- * `token_endpoint_auth_method` is asked for, the answer is `"none"`
- * (RFC 7591 §3.2.1 lets the server replace a requested value).
+ * back a generated `client_id`. A client that asks for `client_secret_basic`
+ * or `client_secret_post` also gets a `client_secret`, in this response and
+ * never again; any other `token_endpoint_auth_method`, or none, makes it a
+ * public client, `"none"` (RFC 7591 §3.2.1 lets the server replace a requested
+ * value). PKCE is required of both.
  *
  * The two kinds of client never collide: a CIMD `client_id` is an `https:`
  * URL, a registered one is {@link DCR_CLIENT_PREFIX} followed by a UUID.
@@ -14,6 +15,7 @@
 
 import { oauthClientRepo } from "../../repositories.ts";
 import type { CimdClient } from "./cimd.ts";
+import { hashClientSecret, newClientSecret } from "./client-secret.ts";
 
 export const DCR_CLIENT_PREFIX = "dcr_";
 
@@ -32,6 +34,8 @@ export interface RegisteredClient {
   redirectUris: string[];
   clientName?: string;
   issuedAt: number;
+  /** Set for a client that has a secret (see `client-secret.ts`). */
+  secretHash?: string;
 }
 
 const MAX_REDIRECT_URIS = 10;
@@ -111,6 +115,12 @@ export const SUPPORTED_GRANT_TYPES = [
   "refresh_token",
 ] as const;
 
+/** The methods that come with a secret. */
+export const SECRET_AUTH_METHODS = [
+  "client_secret_basic",
+  "client_secret_post",
+] as const;
+
 /**
  * Validate a registration request (RFC 7591 §2) and store the client.
  * Returns the client information response body (§3.2.1).
@@ -153,18 +163,28 @@ export const registerClient = async (
 
   const clientId = `${DCR_CLIENT_PREFIX}${crypto.randomUUID()}`;
   const issuedAt = Math.floor(now / 1000);
+  const secretMethod = SECRET_AUTH_METHODS.find((method) =>
+    method === meta.token_endpoint_auth_method
+  );
+  const secret = secretMethod ? newClientSecret() : undefined;
+  const secretHash = secret ? await hashClientSecret(secret) : undefined;
   await oauthClientRepo.entry(clientId).update(() => ({
     redirectUris,
     clientName,
     issuedAt,
+    ...(secretHash ? { secretHash } : {}),
   }));
 
   return {
     client_id: clientId,
     client_id_issued_at: issuedAt,
+    // 0: it does not expire (§3.2.1 requires saying so).
+    ...(secret ? { client_secret: secret, client_secret_expires_at: 0 } : {}),
     redirect_uris: redirectUris,
     ...(clientName ? { client_name: clientName } : {}),
-    token_endpoint_auth_method: "none",
+    token_endpoint_auth_method: secretMethod ?? "none",
+    // Left out, OpenID Connect registration takes it to be RS256.
+    id_token_signed_response_alg: "ES256",
     grant_types: meta.grant_types ?? [...SUPPORTED_GRANT_TYPES],
     response_types: ["code"],
   };

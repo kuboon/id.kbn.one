@@ -31,6 +31,7 @@ import {
 import { pushController } from "./controllers/push.ts";
 import { rpPushController } from "./controllers/rp-push.ts";
 import { sessionAction, sessionLogoutAction } from "./controllers/session.ts";
+import { userinfoAction } from "./controllers/userinfo.ts";
 import { webauthnController } from "./lib/webauthn/controller.ts";
 import { routes } from "./routes.ts";
 import {
@@ -60,6 +61,8 @@ router.map(routes.oauth, {
   actions: {
     authorize: oauthAuthorizeAction,
     token: oauthController.token,
+    userinfo: userinfoAction,
+    userinfoPost: userinfoAction,
     register: oauthController.register,
   },
 });

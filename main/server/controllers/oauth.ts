@@ -1,14 +1,15 @@
 /**
- * OAuth 2.1 Authorization Server endpoints for MCP clients.
+ * OAuth 2.1 Authorization Server endpoints, for MCP clients and for OpenID
+ * Connect sign-in.
  *
- * Metadata, token endpoint and Dynamic Client Registration. The interactive `/oauth/authorize`
- * (passkey login + consent → authorization code) lands in a follow-up; the
- * code-issuing helper it will call lives in `lib/oauth/tokens.ts`.
+ * Metadata, token endpoint and Dynamic Client Registration. The interactive
+ * `/oauth/authorize` is in `oauth-authorize.tsx`, UserInfo in `userinfo.ts`.
  */
 
 import type { RequestContext } from "@remix-run/fetch-router";
 
 import { setNoStore } from "../middleware/auth.ts";
+import { authenticateClient } from "../lib/oauth/client-auth.ts";
 import { DcrError, registerClient } from "../lib/oauth/dcr.ts";
 import {
   authorizationServerMetadata,
@@ -70,11 +71,12 @@ export const oauthController = {
 
     const grantType = form.get("grant_type");
     try {
+      const clientId = await authenticateClient(context.request, form);
       if (grantType === "authorization_code") {
         return tokenResponse(
           await exchangeAuthCode({
             code: form.get("code") ?? "",
-            clientId: form.get("client_id") ?? "",
+            clientId,
             redirectUri: form.get("redirect_uri") ?? "",
             codeVerifier: form.get("code_verifier") ?? "",
           }),
@@ -84,7 +86,7 @@ export const oauthController = {
         return tokenResponse(
           await refreshTokens({
             refreshToken: form.get("refresh_token") ?? "",
-            clientId: form.get("client_id") ?? "",
+            clientId,
           }),
         );
       }
@@ -95,7 +97,16 @@ export const oauthController = {
       );
     } catch (error) {
       if (error instanceof OAuthError) {
-        return oauthErrorResponse(error.error, error.status, error.description);
+        const response = oauthErrorResponse(
+          error.error,
+          error.status,
+          error.description,
+        );
+        // RFC 6749 §5.2: a 401 names the scheme to authenticate with.
+        if (error.status === 401) {
+          response.headers.set("www-authenticate", "Basic");
+        }
+        return response;
       }
       throw error;
     }

@@ -39,9 +39,16 @@ export interface OAuthAuthorizeProps {
   /** Offer Google sign-in (only when the server has it configured). */
   googleEnabled?: boolean;
   clientName: string;
+  /** The client signs the user in (OpenID Connect). */
+  signIn: boolean;
+  /** The nickname is passed on as well as the user id. */
+  sharesProfile: boolean;
+  /** What else it gets access to; empty for a sign-in alone. */
   resource: string;
   scope: string;
   requestToken: string;
+  /** Epoch seconds: an earlier sign-in has to be repeated. 0 for no limit. */
+  minAuthTime: number;
   redirectOrigin: string;
   [key: string]: SerializableValue;
 }
@@ -52,8 +59,16 @@ const isClientEnv = typeof globalThis !== "undefined" &&
 export const OAuthAuthorize = clientEntry(
   "/oauth-authorize.js#OAuthAuthorize",
   function OAuthAuthorize(handle: Handle<OAuthAuthorizeProps>) {
-    const { clientName, resource, scope, requestToken, redirectOrigin } =
-      handle.props;
+    const {
+      clientName,
+      signIn: isSignIn,
+      sharesProfile,
+      resource,
+      scope,
+      requestToken,
+      minAuthTime,
+      redirectOrigin,
+    } = handle.props;
     const googleEnabled = handle.props.googleEnabled === true;
     const siteName = handle.props.siteName ?? "ID";
 
@@ -71,6 +86,8 @@ export const OAuthAuthorize = clientEntry(
       decision: false,
     };
     let registerMode = false;
+    // Signed in already, but the client wants it done again.
+    let signingInAgain = false;
     const REGISTER_INPUT_ID = "register-nickname";
     // New accounts get a server-generated UUID as userId; the nickname is
     // only a label, saved after the passkey is registered.
@@ -93,11 +110,18 @@ export const OAuthAuthorize = clientEntry(
       handle.update();
     };
 
-    const getSession = async (): Promise<{ userId?: string | null } | null> => {
+    const getSession = async (): Promise<
+      { userId?: string | null; authTime?: number | null } | null
+    > => {
       if (!fetchDpop) return null;
       try {
         const r = await fetchDpop("/session");
-        return r.ok ? await r.json() as { userId?: string | null } : null;
+        return r.ok
+          ? await r.json() as {
+            userId?: string | null;
+            authTime?: number | null;
+          }
+          : null;
       } catch {
         return null;
       }
@@ -139,7 +163,11 @@ export const OAuthAuthorize = clientEntry(
 
     const afterLogin = () => {
       phase = "consent";
-      setStatus("アクセスを許可しますか？");
+      setStatus(
+        resource
+          ? "アクセスを許可しますか？"
+          : "このアカウントでサインインしますか？",
+      );
     };
 
     const handleError = (error: unknown, fallback: string) => {
@@ -179,7 +207,14 @@ export const OAuthAuthorize = clientEntry(
       handle.update();
       try {
         setStatus("Google に移動しています…");
-        await startGoogleSignIn(fetchDpop, location.pathname + location.search);
+        await startGoogleSignIn(
+          fetchDpop,
+          minAuthTime
+            ? `${location.pathname}?${new URLSearchParams({
+              resume: requestToken,
+            })}`
+            : location.pathname + location.search,
+        );
       } catch (error) {
         handleError(error, "Google でのサインインに失敗しました");
         busy.google = false;
@@ -216,16 +251,23 @@ export const OAuthAuthorize = clientEntry(
         fetchDpop = dp.fetchDpop as unknown as typeof fetch;
         passkeyClient = createClient({ fetch: fetchDpop });
         const session = await getSession();
-        if (session?.userId) {
+        if (session?.userId && (session.authTime ?? 0) >= minAuthTime) {
           afterLogin();
         } else {
           phase = "needs-login";
+          signingInAgain = !!session?.userId;
           // Reached by following a link from an MCP client, so an in-app
           // browser that cannot do WebAuthn is a real possibility here too.
           passkeySupport = (await detectPasskeyStatus()).support;
           const notice = passkeySupportNotice(passkeySupport);
           if (notice) setStatus(notice.message, notice.kind);
-          else setStatus("続けるにはサインインしてください。");
+          else {
+            setStatus(
+              signingInAgain
+                ? "確認のため、もう一度サインインしてください。"
+                : "続けるにはサインインしてください。",
+            );
+          }
         }
       } catch (error) {
         phase = "error";
@@ -291,7 +333,9 @@ export const OAuthAuthorize = clientEntry(
               >
                 {clientName}
               </span>{" "}
-              が次のリソースへのアクセスを要求しています:
+              {resource
+                ? "が次のリソースへのアクセスを要求しています:"
+                : "にサインインします:"}
             </p>
             <ul
               mix={[css({
@@ -301,8 +345,15 @@ export const OAuthAuthorize = clientEntry(
                 paddingLeft: tw.spacing(5),
               })]}
             >
-              <li>リソース: {resource}</li>
-              <li>スコープ: {scope}</li>
+              {resource && <li>リソース: {resource}</li>}
+              {resource && <li>スコープ: {scope}</li>}
+              {isSignIn && (
+                <li>
+                  アプリに渡す情報: ユーザー ID{sharesProfile
+                    ? "、ニックネーム"
+                    : ""}
+                </li>
+              )}
               <li>戻り先: {redirectOrigin}</li>
             </ul>
 
@@ -358,7 +409,7 @@ export const OAuthAuthorize = clientEntry(
                   </button>
                 )}
                 {!registerMode
-                  ? (
+                  ? !signingInAgain && (
                     <button
                       type="button"
                       disabled={busy.signin || busy.register || busy.google}

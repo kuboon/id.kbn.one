@@ -58,11 +58,19 @@ Deno.test("GET /.well-known/openid-configuration describes the same server", asy
   assertEquals(config.subject_types_supported, ["public"]);
   assertEquals(config.id_token_signing_alg_values_supported, ["ES256"]);
 
+  assertEquals(
+    config.userinfo_endpoint,
+    "http://localhost:3000/oauth/userinfo",
+  );
+  assertEquals(config.scopes_supported, ["openid", "profile", "mcp"]);
+
   // Everything RFC 8414 metadata says holds here too.
   const oauth = await router.fetch(
     new Request("http://localhost/.well-known/oauth-authorization-server"),
   );
-  for (const [key, value] of Object.entries(await oauth.json())) {
+  const { scopes_supported, ...rest } = await oauth.json();
+  assertEquals(scopes_supported, ["mcp"]);
+  for (const [key, value] of Object.entries(rest)) {
     assertEquals(config[key], value, key);
   }
 });
@@ -73,8 +81,8 @@ Deno.test("openid-configuration lists nothing the server does not do", async () 
   );
   const config = await res.json();
   assertEquals(config.request_uri_parameter_supported, false);
-  assert(!config.scopes_supported.includes("openid"));
-  assert(!("userinfo_endpoint" in config));
+  assertEquals(config.response_modes_supported, ["query"]);
+  assert(!config.scopes_supported.includes("email"));
 
   const jwks = await (await router.fetch(
     new Request(

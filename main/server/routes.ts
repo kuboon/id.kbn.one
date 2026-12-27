@@ -14,13 +14,17 @@ export const routes = route({
   // Public JWKS for verifiers (RFC 7517). No DPoP, no auth.
   jwks: get("/.well-known/jwks.json"),
 
-  // OAuth 2.1 Authorization Server for MCP clients. Public (no DPoP).
+  // OAuth 2.1 Authorization Server for MCP clients and OpenID Connect
+  // sign-in. Public (no DPoP).
   oauthMetadata: get("/.well-known/oauth-authorization-server"),
   // The same server, as OpenID Connect Discovery 1.0 metadata.
   openidConfiguration: get("/.well-known/openid-configuration"),
   oauth: route("oauth", {
     authorize: get("/authorize"),
     token: post("/token"),
+    // OpenID Connect UserInfo; the spec wants both methods.
+    userinfo: get("/userinfo"),
+    userinfoPost: post("/userinfo"),
     // Dynamic Client Registration (RFC 7591).
     register: post("/register"),
   }),

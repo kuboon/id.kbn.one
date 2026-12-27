@@ -1,9 +1,11 @@
 /**
- * OAuth 2.1 authorization endpoint (interactive) for MCP clients.
+ * OAuth 2.1 / OpenID Connect authorization endpoint (interactive).
  *
  *   GET  /oauth/authorize         — validate params + resolve the client (DCR or CIMD),
  *                                    then render the passkey-login + consent
  *                                    page (`<OAuthAuthorize />` clientEntry).
+ *   GET  /oauth/authorize?resume=… — the same page for a request validated
+ *                                    before, after signing in elsewhere.
  *   POST /oauth/authorize/approve — (DPoP + signed-in user) turn the approved
  *                                    request into an authorization code and
  *                                    return the redirect back to the client.
@@ -22,6 +24,7 @@ import { setNoStore } from "../middleware/auth.ts";
 import { User } from "../middleware/user.ts";
 import { renderPage } from "../utils/render.tsx";
 import {
+  type CimdClient,
   CimdError,
   redirectUriAllowed,
   resolveCimdClient,
@@ -29,9 +32,19 @@ import {
 import { resolveRegisteredClient } from "../lib/oauth/dcr.ts";
 import { DEFAULT_SCOPE } from "../lib/oauth/metadata.ts";
 import {
+  hasScope,
+  OPENID_SCOPE,
+  PROFILE_SCOPE,
+  readSignInOptions,
+  signInScope,
+  USERINFO_RESOURCE,
+} from "../lib/oauth/oidc.ts";
+import {
+  type AuthzRequest,
   completeAuthorization,
   issueAuthzRequest,
   OAuthError,
+  readAuthzRequest,
 } from "../lib/oauth/tokens.ts";
 import * as ui from "@remix-kbn/daisyui/components";
 
@@ -85,11 +98,63 @@ const redirectLabel = (redirectUri: string): string => {
   return origin === "null" ? redirectUri : origin;
 };
 
+/** A registered (DCR) client first; anything else must be a CIMD URL. */
+const resolveClient = async (clientId: string): Promise<CimdClient> =>
+  await resolveRegisteredClient(clientId) ?? await resolveCimdClient(clientId);
+
+const consentPage = (
+  context: RequestContext,
+  client: CimdClient,
+  req: AuthzRequest,
+  requestToken: string,
+): Response =>
+  renderPage(
+    context,
+    <OAuthAuthorize
+      clientName={client.clientName ?? clientDisplayName(req.clientId)}
+      signIn={hasScope(req.scope, OPENID_SCOPE)}
+      sharesProfile={hasScope(req.scope, PROFILE_SCOPE)}
+      resource={req.resource === USERINFO_RESOURCE ? "" : req.resource}
+      scope={req.scope}
+      requestToken={requestToken}
+      minAuthTime={req.minAuthTime ?? 0}
+      redirectOrigin={redirectLabel(req.redirectUri)}
+      googleEnabled={!!googleOAuth}
+      siteName={siteName}
+    />,
+  );
+
+/**
+ * Pick up a request again under the token it was given, instead of making a
+ * new one: a request for a fresh sign-in counts from when it was made, so a new
+ * one would never be satisfied by the sign-in that just happened at Google.
+ */
+const resumeAuthorization = async (
+  context: RequestContext,
+  requestToken: string,
+): Promise<Response> => {
+  try {
+    const req = await readAuthzRequest(requestToken);
+    const client = await resolveClient(req.clientId);
+    return consentPage(context, client, req, requestToken);
+  } catch (error) {
+    if (error instanceof OAuthError || error instanceof CimdError) {
+      return errorPage(
+        context,
+        "リクエストの有効期限が切れています。アプリからもう一度サインインしてください",
+      );
+    }
+    throw error;
+  }
+};
+
 export const oauthAuthorizeAction = async (
   context: RequestContext,
 ): Promise<Response> => {
   const url = new URL(context.request.url);
   const q = url.searchParams;
+  const resume = q.get("resume");
+  if (resume) return await resumeAuthorization(context, resume);
   const clientId = q.get("client_id") ?? "";
   const redirectUri = q.get("redirect_uri") ?? "";
 
@@ -98,9 +163,7 @@ export const oauthAuthorizeAction = async (
   if (!clientId) return errorPage(context, "client_id is required");
   let client;
   try {
-    // A registered (DCR) client first; anything else must be a CIMD URL.
-    client = await resolveRegisteredClient(clientId) ??
-      await resolveCimdClient(clientId);
+    client = await resolveClient(clientId);
   } catch (error) {
     const detail = error instanceof CimdError ? error.message : "unknown";
     return errorPage(context, `invalid client_id: ${detail}`);
@@ -126,33 +189,30 @@ export const oauthAuthorizeAction = async (
   if (!codeChallenge || q.get("code_challenge_method") !== "S256") {
     return redirectError("invalid_request", "PKCE S256 is required");
   }
-  const resource = q.get("resource") ?? "";
-  if (!resource || !isAbsoluteUrl(resource)) {
+  const requestedScope = q.get("scope")?.trim() || DEFAULT_SCOPE;
+  const signIn = hasScope(requestedScope, OPENID_SCOPE);
+  // A plain OpenID Connect sign-in names no resource; its access token is for
+  // UserInfo. Everything else has to say what the token is for (RFC 8707).
+  const namedResource = q.get("resource") ?? "";
+  if (namedResource ? !isAbsoluteUrl(namedResource) : !signIn) {
     return redirectError("invalid_target", "a valid resource is required");
   }
-  const scope = q.get("scope")?.trim() || DEFAULT_SCOPE;
+  const options = signIn ? readSignInOptions(q) : {};
+  if ("error" in options) {
+    return redirectError(options.error, options.description);
+  }
 
-  const requestToken = await issueAuthzRequest({
+  const req: AuthzRequest = {
     clientId,
     redirectUri,
     codeChallenge,
-    resource,
-    scope,
+    resource: namedResource || USERINFO_RESOURCE,
+    // A resource may have scopes of its own, which are not ours to drop.
+    scope: namedResource ? requestedScope : signInScope(requestedScope),
     state: q.get("state") ?? undefined,
-  });
-
-  return renderPage(
-    context,
-    <OAuthAuthorize
-      clientName={client.clientName ?? clientDisplayName(clientId)}
-      resource={resource}
-      scope={scope}
-      requestToken={requestToken}
-      redirectOrigin={redirectLabel(redirectUri)}
-      googleEnabled={!!googleOAuth}
-      siteName={siteName}
-    />,
-  );
+    ...options,
+  };
+  return consentPage(context, client, req, await issueAuthzRequest(req));
 };
 
 const approveBody = type({
@@ -163,7 +223,7 @@ const approveBody = type({
 export const oauthApproveAction = async (
   context: UserApiContext,
 ): Promise<Response> => {
-  const { id: userId } = context.get(User);
+  const { id: userId, authTime } = context.get(User);
   let raw: unknown;
   try {
     raw = await context.request.json();
@@ -178,6 +238,7 @@ export const oauthApproveAction = async (
     const result = await completeAuthorization({
       requestToken: body.request_token,
       userId,
+      authTime,
       decision: body.decision,
     });
     return setNoStore(Response.json(result));

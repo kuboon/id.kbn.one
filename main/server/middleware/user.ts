@@ -11,7 +11,7 @@ import type { Middleware } from "@remix-run/fetch-router";
 import { createContextKey } from "@remix-run/fetch-router";
 
 import { AuthRequiredError } from "./auth.ts";
-import { DpopSession, sessionUserId } from "./dpop.ts";
+import { DpopSession, sessionAuthTime, sessionUserId } from "./dpop.ts";
 
 /**
  * The signed-in user, as seen by `userApi:` routes. `logout()` clears the
@@ -20,6 +20,8 @@ import { DpopSession, sessionUserId } from "./dpop.ts";
  */
 export interface User {
   readonly id: string;
+  /** When they last signed in (epoch seconds), if recorded. */
+  readonly authTime?: number;
   logout(): void;
 }
 
@@ -41,6 +43,7 @@ export const requireUser: Middleware<WithUserContextTransform> = (
   if (!userId) throw new AuthRequiredError();
   context.set(User, {
     id: userId,
+    authTime: sessionAuthTime(session),
     logout: () => session.unset("userId"),
   });
   return next();

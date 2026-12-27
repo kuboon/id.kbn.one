@@ -7,10 +7,13 @@
  * "consumed jti" marker in KV that makes codes single-use and gives refresh
  * tokens rotation with reuse detection (OAuth 2.1 for public clients).
  *
+ * When the scope has `openid` the same grants also return an ID token.
+ *
  * Token `typ` headers keep the three kinds from being interchanged:
  *   - `oauth-authz-code+jwt` — authorization code
  *   - `at+jwt`               — access token (RFC 9068)
  *   - `oauth-refresh+jwt`    — refresh token
+ *   - `JWT`                  — ID token
  */
 
 import { CompactSign, type JWTPayload, jwtVerify } from "jose";
@@ -18,16 +21,24 @@ import { CompactSign, type JWTPayload, jwtVerify } from "jose";
 import { idpOrigin } from "../../config.ts";
 import { getSigningKey } from "../signing-key.ts";
 import { oauthConsumedRepo } from "../../repositories.ts";
+import {
+  hasScope,
+  OPENID_SCOPE,
+  userClaims,
+  USERINFO_RESOURCE,
+} from "./oidc.ts";
 import { verifyPkceS256 } from "./pkce.ts";
 
 const AUTHZ_REQ_TYP = "oauth-authz-request+jwt";
 const CODE_TYP = "oauth-authz-code+jwt";
 const ACCESS_TYP = "at+jwt";
 const REFRESH_TYP = "oauth-refresh+jwt";
+const ID_TOKEN_TYP = "JWT";
 
 const AUTHZ_REQ_TTL_S = 600; // 10 min to log in + consent
 const CODE_TTL_S = 60;
 const ACCESS_TTL_S = 3600;
+const ID_TOKEN_TTL_S = 3600;
 const REFRESH_TTL_S = 60 * 60 * 24 * 30; // 30 days
 
 const encoder = new TextEncoder();
@@ -84,6 +95,10 @@ export interface AuthzRequest {
   resource: string;
   scope: string;
   state?: string;
+  /** OpenID Connect `nonce`, returned in the ID token. */
+  nonce?: string;
+  /** Epoch seconds: a sign-in older than this has to be repeated. */
+  minAuthTime?: number;
 }
 
 /**
@@ -104,9 +119,42 @@ export const issueAuthzRequest = async (
     resource: req.resource,
     scope: req.scope,
     state: req.state,
+    nonce: req.nonce,
+    min_auth_time: req.minAuthTime,
     iat: now,
     exp: now + AUTHZ_REQ_TTL_S,
   });
+};
+
+const optionalString = (value: unknown): string | undefined =>
+  typeof value === "string" ? value : undefined;
+const optionalNumber = (value: unknown): number | undefined =>
+  typeof value === "number" ? value : undefined;
+
+/** Read back what {@link issueAuthzRequest} signed. */
+export const readAuthzRequest = async (
+  token: string,
+): Promise<AuthzRequest> => {
+  let req: JWTPayload;
+  try {
+    req = await verify(token, AUTHZ_REQ_TYP);
+  } catch {
+    throw new OAuthError(
+      "invalid_request",
+      400,
+      "invalid authorization request",
+    );
+  }
+  return {
+    clientId: String(req.client_id),
+    redirectUri: String(req.redirect_uri),
+    codeChallenge: String(req.code_challenge),
+    resource: String(req.resource),
+    scope: String(req.scope ?? ""),
+    state: optionalString(req.state),
+    nonce: optionalString(req.nonce),
+    minAuthTime: optionalNumber(req.min_auth_time),
+  };
 };
 
 const buildRedirect = (
@@ -123,30 +171,22 @@ const buildRedirect = (
 export interface CompleteAuthorizationInput {
   requestToken: string;
   userId: string;
+  /** When the user last signed in (epoch seconds), if known. */
+  authTime?: number;
   decision: "approve" | "deny";
 }
 
 /**
  * Finish an authorization: verify the signed request, then build the redirect
  * back to the client — with a fresh authorization `code` on approval, or an
- * `access_denied` error otherwise. `state` is echoed back either way.
+ * `access_denied` error otherwise. `state` is echoed back either way. Throws
+ * `login_required` when the request wants a more recent sign-in.
  */
 export const completeAuthorization = async (
   input: CompleteAuthorizationInput,
 ): Promise<{ redirect: string }> => {
-  let req: JWTPayload;
-  try {
-    req = await verify(input.requestToken, AUTHZ_REQ_TYP);
-  } catch {
-    throw new OAuthError(
-      "invalid_request",
-      400,
-      "invalid authorization request",
-    );
-  }
-
-  const redirectUri = String(req.redirect_uri);
-  const state = typeof req.state === "string" ? req.state : undefined;
+  const req = await readAuthzRequest(input.requestToken);
+  const { redirectUri, state } = req;
 
   if (input.decision !== "approve") {
     return {
@@ -154,13 +194,21 @@ export const completeAuthorization = async (
     };
   }
 
+  if (
+    req.minAuthTime !== undefined && (input.authTime ?? 0) < req.minAuthTime
+  ) {
+    throw new OAuthError("login_required", 403, "sign in again to continue");
+  }
+
   const code = await issueAuthCode({
     sub: input.userId,
-    clientId: String(req.client_id),
+    clientId: req.clientId,
     redirectUri,
-    codeChallenge: String(req.code_challenge),
-    resource: String(req.resource),
-    scope: String(req.scope ?? ""),
+    codeChallenge: req.codeChallenge,
+    resource: req.resource,
+    scope: req.scope,
+    nonce: req.nonce,
+    authTime: input.authTime,
   });
   return { redirect: buildRedirect(redirectUri, { code, state }) };
 };
@@ -172,6 +220,8 @@ export interface AuthCodeInput {
   codeChallenge: string;
   resource: string;
   scope: string;
+  nonce?: string;
+  authTime?: number;
 }
 
 /** Mint a single-use authorization code (called by `/oauth/authorize`). */
@@ -185,6 +235,8 @@ export const issueAuthCode = async (input: AuthCodeInput): Promise<string> => {
     code_challenge: input.codeChallenge,
     resource: input.resource,
     scope: input.scope,
+    nonce: input.nonce,
+    auth_time: input.authTime,
     iat: now,
     exp: now + CODE_TTL_S,
     jti: crypto.randomUUID(),
@@ -197,15 +249,35 @@ export interface TokenSet {
   expires_in: number;
   refresh_token: string;
   scope: string;
+  /** Present when the scope has `openid`. */
+  id_token?: string;
 }
 
-const issueTokenSet = async (
-  sub: string,
-  clientId: string,
-  resource: string,
-  scope: string,
-  family: string,
-): Promise<TokenSet> => {
+interface Grant {
+  sub: string;
+  clientId: string;
+  resource: string;
+  scope: string;
+  family: string;
+  nonce?: string;
+  authTime?: number;
+}
+
+const issueIdToken = async (grant: Grant): Promise<string> => {
+  const now = Math.floor(Date.now() / 1000);
+  return await sign(ID_TOKEN_TYP, {
+    ...await userClaims(grant.sub, grant.scope),
+    iss: idpOrigin,
+    aud: grant.clientId,
+    auth_time: grant.authTime,
+    nonce: grant.nonce,
+    iat: now,
+    exp: now + ID_TOKEN_TTL_S,
+  });
+};
+
+const issueTokenSet = async (grant: Grant): Promise<TokenSet> => {
+  const { sub, clientId, resource, scope, family } = grant;
   const now = Math.floor(Date.now() / 1000);
   const access_token = await sign(ACCESS_TYP, {
     iss: idpOrigin,
@@ -225,6 +297,7 @@ const issueTokenSet = async (
     resource,
     scope,
     fam: family,
+    auth_time: grant.authTime,
     iat: now,
     exp: now + REFRESH_TTL_S,
     jti: crypto.randomUUID(),
@@ -235,7 +308,28 @@ const issueTokenSet = async (
     expires_in: ACCESS_TTL_S,
     refresh_token,
     scope,
+    ...(hasScope(scope, OPENID_SCOPE)
+      ? { id_token: await issueIdToken(grant) }
+      : {}),
   };
+};
+
+/**
+ * Verify an access token presented at the UserInfo endpoint, or `null`. One
+ * bound to another resource (an MCP server) is refused: that server holds it
+ * and must not be able to use it here.
+ */
+export const verifyUserInfoToken = async (
+  token: string,
+): Promise<{ sub: string; scope: string } | null> => {
+  let payload: JWTPayload;
+  try {
+    payload = await verify(token, ACCESS_TYP);
+  } catch {
+    return null;
+  }
+  if (payload.aud !== USERINFO_RESOURCE) return null;
+  return { sub: String(payload.sub), scope: String(payload.scope ?? "") };
 };
 
 export interface ExchangeCodeInput {
@@ -277,13 +371,15 @@ export const exchangeAuthCode = async (
     throw new OAuthError("invalid_grant", 400, "PKCE verification failed");
   }
 
-  return await issueTokenSet(
-    String(payload.sub),
-    input.clientId,
-    String(payload.resource),
-    String(payload.scope ?? ""),
-    crypto.randomUUID(),
-  );
+  return await issueTokenSet({
+    sub: String(payload.sub),
+    clientId: input.clientId,
+    resource: String(payload.resource),
+    scope: String(payload.scope ?? ""),
+    family: crypto.randomUUID(),
+    nonce: optionalString(payload.nonce),
+    authTime: optionalNumber(payload.auth_time),
+  });
 };
 
 export interface RefreshInput {
@@ -320,11 +416,13 @@ export const refreshTokens = async (
     throw new OAuthError("invalid_grant", 400, "refresh token reuse detected");
   }
 
-  return await issueTokenSet(
-    String(payload.sub),
-    input.clientId,
-    String(payload.resource),
-    String(payload.scope ?? ""),
-    typeof payload.fam === "string" ? payload.fam : crypto.randomUUID(),
-  );
+  // No nonce: it belongs to the sign-in, not to a refresh (Core §12.2).
+  return await issueTokenSet({
+    sub: String(payload.sub),
+    clientId: input.clientId,
+    resource: String(payload.resource),
+    scope: String(payload.scope ?? ""),
+    family: optionalString(payload.fam) ?? crypto.randomUUID(),
+    authTime: optionalNumber(payload.auth_time),
+  });
 };

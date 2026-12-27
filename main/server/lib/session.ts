@@ -7,15 +7,20 @@ export const dpopSessionStorage: SessionStorage = createKvSessionStorage(
   sessionRepo,
 );
 
+/** What a DPoP session holds. */
+export interface SessionValues {
+  userId?: string;
+  /** When the user last proved who they are (epoch seconds). */
+  authTime?: number;
+}
+
 export const sessionRepository = {
   async update(
     thumbprint: string,
-    updater: (
-      current: { userId?: string } | null,
-    ) => { userId?: string } | null,
+    updater: (current: SessionValues | null) => SessionValues | null,
   ): Promise<void> {
     const existing = await sessionRepo.entry(thumbprint).get();
-    const currentValue = existing ? (existing[0] as { userId?: string }) : null;
+    const currentValue = existing ? (existing[0] as SessionValues) : null;
     const next = updater(currentValue);
     if (next === null) {
       await sessionRepo.entry(thumbprint).update(() => null);
